@@ -1,12 +1,14 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { Siren, ArrowRight, Lock, CheckCircle2, CircleDashed, Telescope, Flag, IdCard } from 'lucide-vue-next';
+import { Siren, ArrowRight, Lock, CheckCircle2, CircleDashed, Telescope, Flag, IdCard, BookOpen } from 'lucide-vue-next';
 import { useVigiaStore } from '../stores/vigia.js';
+import { useEpocaStore } from '../stores/epoca.js';
 import { ZONAS, zonaPorId, DESAFIOS, pontosMaximos } from '../logica/regras.js';
 import MapaParque from '../components/MapaParque.vue';
 
 const s = useVigiaStore();
+const epoca = useEpocaStore();
 const router = useRouter();
 const camada = ref('estado');
 const escolhida = ref(null);
@@ -44,7 +46,7 @@ function entrar() {
         </div>
         <MapaParque
           :estados="s.estados" :riscos="s.riscoPorZona" :selecionada="selecionada"
-          :sugerida="s.sugestao?.id" :camada="camada" @escolher="id => (escolhida = id)"
+          :sugerida="s.sugestao?.id" :camada="camada" :mosaico="epoca.estado.marcas.mosaico" @escolher="id => (escolhida = id)"
         />
         <div class="chips" role="group" aria-label="Zonas do parque">
           <button
@@ -108,6 +110,7 @@ function entrar() {
 
       <nav class="atalhos" aria-label="Outras áreas do posto">
         <RouterLink class="botao secundario" :to="{ name: 'observatorio' }"><Telescope aria-hidden="true" /> Observatório</RouterLink>
+        <RouterLink class="botao secundario" :to="{ name: 'diario' }"><BookOpen aria-hidden="true" /> Diário da Época</RouterLink>
         <RouterLink v-if="s.eGuardiao" class="botao primario" :to="{ name: 'desafio-final' }"><Flag aria-hidden="true" /> Desafio final</RouterLink>
         <RouterLink v-if="s.zonasConcluidas > 0" class="botao secundario" :to="{ name: 'cartao' }"><IdCard aria-hidden="true" /> Cartão “O que fazer”</RouterLink>
       </nav>

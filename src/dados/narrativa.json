@@ -1,0 +1,263 @@
+{
+  "inicial": {
+    "variaveis": { "risco": 55, "orcamento": 2500, "resiliencia": 35, "confianca": 50 },
+    "marcas": { "mosaico": false, "vigiaExtra": false, "susto": false },
+    "no": "NO_01"
+  },
+  "variaveis": [
+    { "id": "risco", "nome": "Risco de incêndio", "unidade": "", "subirEBom": false },
+    { "id": "orcamento", "nome": "Orçamento", "unidade": " €", "subirEBom": true },
+    { "id": "resiliencia", "nome": "Resiliência da serra", "unidade": "", "subirEBom": true },
+    { "id": "confianca", "nome": "Confiança da comunidade", "unidade": "", "subirEBom": true }
+  ],
+  "episodios": [
+    { "numero": 1, "titulo": "A reunião de março", "abre": { "tipo": "nivel", "min": "vigilante" }, "fechado": "Abre quando chegares ao nível Vigilante: conclui o parque de merendas e junta 40 pontos (ou avança sem a pontuação no painel)." },
+    { "numero": 2, "titulo": "Domingo de julho", "abre": { "tipo": "zonas", "de": ["campismo", "trilho", "estrada"], "min": 2 }, "fechado": "Abre quando concluíres duas destas zonas: parque de campismo, trilho pedestre e estrada do parque." },
+    { "numero": 3, "titulo": "A véspera", "abre": { "tipo": "zonaAberta", "zona": "floresta" }, "fechado": "Abre quando a floresta de produção ficar disponível no mapa." },
+    { "numero": 4, "titulo": "O dia do alerta", "abre": { "tipo": "nivel", "min": "guardiao" }, "fechado": "Abre quando chegares ao nível Guardião." }
+  ],
+  "nos": [
+    {
+      "id": "NO_01", "episodio": 1, "momento": "Março", "local": "Cabine do posto", "titulo": "A reunião", "chegada": "março",
+      "quem": ["marta", "joaquim"],
+      "texto": [
+        "A Eng.ª Marta pousa uma folha na mesa: 2 500 € para a época toda.",
+        "Joaquim: «Na Meia Encosta volto a pôr eucalipto. É o que paga.»",
+        "Marta: «Ou plantamos ali uma faixa de folhosas. Chega para uma coisa bem feita. Qual?»"
+      ],
+      "detalhe": "Meia Encosta: eucaliptal por cima da estrada, risco estimado 68. As folhosas autóctones retêm humidade e ardem pior, mas levam anos a crescer.",
+      "opcoes": [
+        { "id": "A", "rotulo": "Plantar a faixa de folhosas", "seguinte": "NO_02A",
+          "efeitos": { "orcamento": -1500, "confianca": -10 }, "marcas": { "mosaico": true },
+          "adiados": [{ "em": "NO_05", "efeitos": { "risco": -15, "resiliencia": 20 }, "legenda": "A faixa que plantaste em março" }],
+          "resposta": "Nada muda na carta. O Joaquim sai sem se despedir.",
+          "regra": "A prevenção que mais conta é a que se faz antes do verão." },
+        { "id": "B", "rotulo": "Aceitar o eucalipto e fazer a campanha", "seguinte": "NO_02B",
+          "efeitos": { "orcamento": -500, "confianca": 10, "risco": -5 },
+          "resposta": "As placas chegam para a semana. Toda a gente ficou satisfeita.",
+          "regra": "Avisos ajudam, mas não mudam o que há para arder." },
+        { "id": "C", "rotulo": "Guardar o dinheiro para o verão", "seguinte": "NO_02C",
+          "efeitos": {},
+          "resposta": "O dinheiro fica no cofre. A encosta fica como estava." }
+      ]
+    },
+    {
+      "id": "NO_02A", "episodio": 1, "momento": "Abril", "local": "Porta do posto", "titulo": "A parcela do Joaquim", "chegada": "abril",
+      "quem": ["joaquim"],
+      "texto": [
+        "O Joaquim sobe ao posto de boné na mão. Perdeu o rendimento de uma parcela.",
+        "Joaquim: «Quero perceber porquê. A floresta tem de dar de comer a quem cá fica.»"
+      ],
+      "detalhe": "Uma parcela de eucalipto adulto rende cerca de 1 100 € quando se corta. As folhosas não dão rendimento rápido.",
+      "opcoes": [
+        { "id": "A", "rotulo": "Mostrar-lhe os números do Observatório", "seguinte": "NO_03",
+          "requer": { "observatorio": 1 }, "bloqueada": "Consulta primeiro o Observatório.",
+          "efeitos": { "confianca": 10 },
+          "resposta": "O Joaquim olha muito tempo para o gráfico da Meia Encosta. Já não fala tão alto.",
+          "regra": "Os dados de incêndios do ICNF são públicos e mostram onde arde mais." },
+        { "id": "B", "rotulo": "Propor um apoio pela perda de rendimento", "seguinte": "NO_03",
+          "efeitos": { "orcamento": -300, "confianca": 15 },
+          "resposta": "O Joaquim aperta-te a mão. Não concorda, mas fica.",
+          "regra": "Há apoios públicos para quem troca eucalipto por folhosas autóctones." },
+        { "id": "C", "rotulo": "Dizer que a decisão está tomada", "seguinte": "NO_03",
+          "efeitos": { "confianca": -5 },
+          "resposta": "O Joaquim desce o monte sem olhar para trás." }
+      ]
+    },
+    {
+      "id": "NO_02B", "episodio": 1, "momento": "Abril", "local": "Cabine do posto", "titulo": "As placas", "chegada": "abril",
+      "quem": ["lurdes", "tiago"],
+      "texto": [
+        "As placas estão postas e a Lurdes ligou a agradecer.",
+        "O Tiago aparece com o portátil: «O risco estimado da Meia Encosta subiu. O mato por baixo do eucaliptal está a crescer.»"
+      ],
+      "detalhe": "Combustível é o fator com mais peso no modelo do Observatório (35%).",
+      "opcoes": [
+        { "id": "A", "rotulo": "Pagar a limpeza do mato por baixo do eucaliptal", "seguinte": "NO_03",
+          "efeitos": { "orcamento": -300, "risco": -5 },
+          "resposta": "A equipa limpa a faixa junto à estrada numa semana.",
+          "regra": "Limpa-se o mato fora do verão, sem máquinas em dias de calor." },
+        { "id": "B", "rotulo": "Seguir em frente", "seguinte": "NO_03",
+          "efeitos": {},
+          "resposta": "O Tiago fecha o portátil. «Tu é que sabes.»" }
+      ]
+    },
+    {
+      "id": "NO_02C", "episodio": 1, "momento": "Abril", "local": "Rádio do posto", "titulo": "O cofre", "chegada": "abril",
+      "quem": ["albano"],
+      "texto": [
+        "O dinheiro continua no cofre. Ao fim da tarde, o Albano chama pelo rádio.",
+        "Albano: «Fiz 38 verões nessa torre. No verão, o dinheiro compra vigilância, não prevenção. Pensa no que queres comprar.»"
+      ],
+      "detalhe": "Um segundo vigia em agosto deteta um foco mais cedo, mas não muda o combustível que há na encosta.",
+      "opcoes": [
+        { "id": "A", "rotulo": "Contratar um segundo vigia para agosto", "seguinte": "NO_03",
+          "efeitos": { "orcamento": -1000 }, "marcas": { "vigiaExtra": true },
+          "adiados": [{ "em": "NO_05", "efeitos": { "risco": -10 }, "legenda": "O segundo vigia que contrataste em abril" }],
+          "resposta": "Fica combinado: em agosto há mais um par de olhos na serra.",
+          "regra": "Quem vê fumo deve ligar logo 112 ou 117. Cada minuto conta." },
+        { "id": "B", "rotulo": "Manter a reserva", "seguinte": "NO_03",
+          "efeitos": {},
+          "resposta": "O cofre fica fechado. O Albano não insiste." }
+      ]
+    },
+    {
+      "id": "NO_03", "episodio": 2, "momento": "Julho", "local": "Parque de merendas", "titulo": "O grelhador", "chegada": "julho",
+      "quem": ["rita"],
+      "texto": [
+        "Domingo, perigo muito elevado. O parque de merendas está cheio.",
+        "A Rita já tem o carvão no grelhador de pedra: «É o sítio certo, não é?»"
+      ],
+      "detalhe": "Com perigo de incêndio muito elevado ou máximo, é proibido fazer lume, mesmo nos grelhadores dos parques de merendas.",
+      "opcoes": [
+        { "id": "A", "rotulo": "Explicar porquê e sugerir um piquenique frio", "seguinte": "NO_04",
+          "efeitos": { "risco": -5, "confianca": 10 },
+          "resposta": "O perigo desceu. A Rita agradeceu o aviso.",
+          "regra": "Com perigo muito elevado não se faz lume, nem nos grelhadores." },
+        { "id": "B", "rotulo": "Chamar a GNR", "seguinte": "NO_04",
+          "efeitos": { "risco": -5, "confianca": -15 },
+          "resposta": "A patrulha chega em vinte minutos. A Rita arruma tudo, calada.",
+          "regra": "Com perigo muito elevado não se faz lume, nem nos grelhadores." },
+        { "id": "C", "rotulo": "Deixar passar", "seguinte": "NO_03C",
+          "efeitos": { "risco": 10, "confianca": 5 }, "marcas": { "susto": true },
+          "resposta": "A Rita sorri. O cheiro a churrasco espalha-se pelo parque." }
+      ]
+    },
+    {
+      "id": "NO_03C", "episodio": 2, "momento": "Julho", "local": "Parque de merendas", "titulo": "As cinzas", "chegada": "o fim da tarde",
+      "quem": [],
+      "texto": [
+        "Fim da tarde. Da torre, vês fumo junto às mesas.",
+        "Alguém despejou as cinzas do grelhador no mato seco."
+      ],
+      "detalhe": "As cinzas mantêm brasas durante horas. Apagam-se com água até estarem frias ao toque.",
+      "opcoes": [
+        { "id": "A", "rotulo": "Ligar 112 e só depois ir com o extintor", "seguinte": "NO_04",
+          "efeitos": { "risco": -5 },
+          "resposta": "Os bombeiros sabem onde ir antes de tu lá chegares. O foco apaga-se depressa.",
+          "regra": "Primeiro liga 112 ou 117 e diz onde estás. Só depois tentas apagar." },
+        { "id": "B", "rotulo": "Correr para lá primeiro", "seguinte": "NO_04",
+          "efeitos": { "risco": 5 },
+          "resposta": "Apagas o foco com a mangueira das mesas, mas o mato já tinha ardido até à vedação.",
+          "regra": "Primeiro liga 112 ou 117 e diz onde estás. Só depois tentas apagar." }
+      ]
+    },
+    {
+      "id": "NO_04", "episodio": 3, "momento": "Agosto", "local": "Parque de campismo", "titulo": "A festa", "chegada": "agosto",
+      "quem": ["lurdes"],
+      "texto": [
+        "Véspera de um dia de perigo máximo. O parque de campismo está cheio.",
+        "Lurdes: «Amanhã à noite há festa, com fogo de campo e lanternas voadoras. Agosto paga-me o ano inteiro.»"
+      ],
+      "detalhe": "As lanternas voadoras podem cair acesas a quilómetros de distância. O seu lançamento é proibido durante o período crítico.",
+      "opcoes": [
+        { "id": "A", "rotulo": "Pedir que cancele a festa", "seguinte": "NO_05",
+          "efeitos": { "risco": -10, "confianca": -10 },
+          "resposta": "A Lurdes cancela. Na aldeia, há quem deixe de te cumprimentar.",
+          "regra": "Em dias de perigo máximo não se faz fogo de campo nem se lançam lanternas." },
+        { "id": "B", "rotulo": "Propor uma festa sem chama e emprestar lanternas LED", "seguinte": "NO_05",
+          "efeitos": { "orcamento": -200, "risco": -10, "confianca": 5 },
+          "resposta": "A festa faz-se. A Lurdes fica com as lanternas LED para o ano.",
+          "regra": "Em dias de perigo máximo não se faz fogo de campo nem se lançam lanternas." },
+        { "id": "C", "rotulo": "Não interferir", "seguinte": "NO_05",
+          "efeitos": { "risco": 15 },
+          "resposta": "À noite, as lanternas sobem acesas sobre o pinhal." }
+      ]
+    },
+    {
+      "id": "NO_05", "episodio": 4, "momento": "Agosto, 15h20", "local": "Rádio do posto", "titulo": "O alerta", "chegada": "o dia do alerta",
+      "quem": ["tiago"],
+      "texto": [
+        "Perigo máximo. O rádio estala: é o Tiago.",
+        "Tiago: «Fumo na berma da estrada, por baixo da Meia Encosta. Está a subir.»",
+        "Só tens uma equipa."
+      ],
+      "variantes": [
+        { "se": { "vigiaExtra": true }, "texto": [
+          "Perigo máximo. O segundo vigia chama antes de o fumo se ver da torre.",
+          "Tiago, ao lado dele: «Fumo na berma da estrada, por baixo da Meia Encosta. Ainda é pequeno.»",
+          "Só tens uma equipa."
+        ] }
+      ],
+      "detalhe": "O fogo sobe as encostas mais depressa do que desce. O final depende da faixa de folhosas e do risco que chegou até hoje.",
+      "finais": [
+        { "se": { "mosaico": true, "risco": { "max": 49 } }, "seguinte": "FIM_1" },
+        { "se": { "mosaico": true, "risco": { "min": 50 } }, "seguinte": "FIM_2" },
+        { "se": { "mosaico": false, "risco": { "max": 49 } }, "seguinte": "FIM_3" },
+        { "se": { "mosaico": false, "risco": { "min": 50 } }, "seguinte": "FIM_4" }
+      ],
+      "opcoes": [
+        { "id": "A", "rotulo": "Mandar a equipa para a frente do fogo", "seguinte": "final",
+          "efeitos": { "risco": -5 },
+          "resposta": "A equipa abre uma linha de contenção por cima da estrada." },
+        { "id": "B", "rotulo": "Mandar a equipa proteger o parque de campismo", "seguinte": "final",
+          "efeitos": { "confianca": 5 },
+          "resposta": "A equipa molha o pinhal à volta das tendas. Os campistas veem-nos chegar." },
+        { "id": "C", "rotulo": "Pedir ajuda a quem conhece a serra", "seguinte": "final",
+          "requer": { "confianca": { "min": 50 } }, "bloqueada": "Pouca gente te atende o telefone.",
+          "efeitos": { "risco": -10 },
+          "resposta": "Em meia hora, há tratores com cisterna e vizinhos com enxadas na estrada." }
+      ]
+    },
+    {
+      "id": "FIM_1", "episodio": 4, "momento": "Agosto, noite", "local": "Meia Encosta", "titulo": "O fogo parou no souto", "chegada": "a noite", "final": true,
+      "aoEntrar": { "resiliencia": 10 },
+      "texto": [
+        "O fogo sobe da estrada, chega às folhosas e perde força.",
+        "Ardem dois hectares de mato. A faixa de março segurou o resto da encosta."
+      ],
+      "opcoes": [ { "id": "A", "rotulo": "Seguir para setembro", "seguinte": "NO_07", "efeitos": {} } ]
+    },
+    {
+      "id": "FIM_2", "episodio": 4, "momento": "Agosto, noite", "local": "Meia Encosta", "titulo": "Travado de um lado, solto do outro", "chegada": "a noite", "final": true,
+      "aoEntrar": { "resiliencia": -10 },
+      "texto": [
+        "A faixa de folhosas aguenta o fogo da estrada.",
+        "Mas um segundo foco, vindo do lado do parque de campismo, queima o pinhal junto às tendas."
+      ],
+      "variantes": [
+        { "se": { "susto": true }, "texto": [
+          "A faixa de folhosas aguenta o fogo da estrada.",
+          "Mas um segundo foco reacende onde as cinzas arderam em julho e queima o pinhal junto ao parque de campismo."
+        ] }
+      ],
+      "opcoes": [ { "id": "A", "rotulo": "Seguir para setembro", "seguinte": "NO_07", "efeitos": {} } ]
+    },
+    {
+      "id": "FIM_3", "episodio": 4, "momento": "Agosto, noite", "local": "Meia Encosta", "titulo": "A encosta ardeu, as pessoas não", "chegada": "a noite", "final": true,
+      "aoEntrar": { "resiliencia": -20 },
+      "texto": [
+        "O eucaliptal arde em minutos e o fogo passa a Meia Encosta.",
+        "Mas o parque de campismo é evacuado a tempo e ninguém se magoa."
+      ],
+      "opcoes": [ { "id": "A", "rotulo": "Seguir para setembro", "seguinte": "NO_07", "efeitos": {} } ]
+    },
+    {
+      "id": "FIM_4", "episodio": 4, "momento": "Agosto, noite", "local": "Meia Encosta", "titulo": "Setembro a preto", "chegada": "a noite", "final": true,
+      "aoEntrar": { "resiliencia": -35 },
+      "texto": [
+        "O fogo sobe a encosta e passa a cumeada.",
+        "Durante a noite, chega ao parque de campismo."
+      ],
+      "opcoes": [ { "id": "A", "rotulo": "Seguir para setembro", "seguinte": "NO_07", "efeitos": {} } ]
+    },
+    {
+      "id": "NO_07", "episodio": 4, "momento": "Setembro", "local": "Cabine do posto", "titulo": "O balanço", "chegada": "setembro", "balanco": true,
+      "texto": [
+        "Acabou a época. No diário, as decisões estão em fila, de março a agosto.",
+        "A de março está sublinhada a lápis vermelho."
+      ],
+      "variantes": [
+        { "se": { "confianca": { "min": 50 } }, "texto": [
+          "Acabou a época. No diário, as decisões estão em fila, de março a agosto.",
+          "A de março está sublinhada a lápis vermelho.",
+          "No sábado, os vizinhos aparecem com enxadas e plantas para replantar."
+        ] }
+      ],
+      "opcoes": [
+        { "id": "A", "rotulo": "Voltar a março", "seguinte": "NO_01", "acao": "recomecar", "efeitos": {} },
+        { "id": "B", "rotulo": "Ver o cartão «O que fazer»", "seguinte": "cartao", "acao": "cartao", "efeitos": {} }
+      ]
+    }
+  ]
+}

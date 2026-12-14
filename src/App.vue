@@ -6,14 +6,17 @@ import PainelVigia from './components/PainelVigia.vue';
 import AvisoNovidades from './components/AvisoNovidades.vue';
 import JanelasCabine from './components/JanelasCabine.vue';
 import { useVigiaStore } from './stores/vigia.js';
+import { useEpocaStore } from './stores/epoca.js';
 import { useRouter } from 'vue-router';
 
 const s = useVigiaStore();
+const epoca = useEpocaStore();
 const router = useRouter();
 const confirmar = ref(null);
 
 function recomecar() {
   s.reiniciar();
+  epoca.reiniciar();
   confirmar.value.close();
   router.push({ name: 'mapa' });
 }
@@ -48,7 +51,7 @@ function recomecar() {
 
   <dialog ref="confirmar" class="confirmar" aria-labelledby="confirmar-titulo">
     <h2 id="confirmar-titulo">Recomeçar do início?</h2>
-    <p>Perdes os pontos, o nível e as insígnias guardados neste navegador.</p>
+    <p>Perdes os pontos, o nível, as insígnias e o Diário da Época guardados neste navegador.</p>
     <div class="acoes">
       <button type="button" class="botao secundario no-papel" @click="confirmar.close()">Cancelar</button>
       <button type="button" class="botao primario" @click="recomecar">Recomeçar</button>

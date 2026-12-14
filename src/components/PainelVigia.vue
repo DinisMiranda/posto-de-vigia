@@ -145,13 +145,15 @@ const proximo = computed(() => NIVEIS[indice.value + 1]);
 .ipma-pontas { display: flex; justify-content: space-between; margin-top: 6px; font-size: var(--t-nota); color: var(--texto-2); }
 
 /* insígnias: carimbos com o nome por baixo */
-.insignias ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: var(--e-3); }
+.insignias ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3) var(--e-2); }
 .insignias li { display: grid; justify-items: center; gap: 6px; text-align: center; font-size: var(--t-nota); line-height: 1.2; color: var(--texto-2); }
-.insignias li :deep(svg) { width: 60px; }
+.insignias li :deep(svg) { width: min(56px, 100%); }
+.insignias li > span { overflow-wrap: anywhere; }
 .insignias li.ganha { color: var(--lampada); }
 .insignias li.ganha > span { color: var(--texto); }
 
 @media (max-width: 980px) {
+  .insignias ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .painel { grid-template-columns: 1fr 1fr; }
   .painel > section:nth-child(3) { border-left: 0; }
   .painel > section:nth-child(n+3) { border-top: 1px solid var(--madeira-3); }

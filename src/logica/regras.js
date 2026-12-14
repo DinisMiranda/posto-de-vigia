@@ -20,6 +20,7 @@ export const INSIGNIAS = [
   { id: 'conhecedor-serra', nome: 'Conhecedor da Serra', criterio: 'Concluir as cinco zonas do parque com 240 pontos de Vigilância.', motivacao: 'Competência + Relacionamento' },
   { id: 'estrategista', nome: 'Estrategista Preventivo', criterio: 'Concluir todos os desafios de prevenção sem pistas.', motivacao: 'Competência' },
   { id: 'observador', nome: 'Observador', criterio: 'Consultar o Observatório em todas as zonas.', motivacao: 'Autonomia (exploração)' },
+  { id: 'outro-verao', nome: 'Outro Verão', criterio: 'Chegar ao fim da época no Diário com dois finais diferentes.', motivacao: 'Autonomia (comparar escolhas)' },
 ];
 
 // Classes de perigo de incêndio usadas pelo IPMA

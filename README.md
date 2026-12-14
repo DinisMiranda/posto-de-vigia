@@ -21,11 +21,19 @@ A página abre com um dia inteiro no posto de vigia, contado pelo scroll: de man
 
 - **Pontos de Vigilância:** +10 por resposta certa, +5 de bónus por desafio sem pistas, +5 no modo difícil sem erros. Conta sempre a melhor tentativa.
 - **Níveis:** Visitante (quiz inicial e parque de merendas guiado) → Vigilante (40 pontos e merendas concluídas; abre campismo, trilho e estrada; depois a floresta) → Guardião (240 pontos e as cinco zonas; abre o desafio final e o Observatório completo). Quem já concluiu as zonas de um nível mas não tem os pontos pode "Avançar sem a pontuação" e ganhá-los depois.
-- **Insígnias:** Conhecedor da Serra (cinco zonas e 240 pontos), Estrategista Preventivo (todos os desafios de prevenção sem pistas), Observador (Observatório consultado em todas as zonas).
+- **Insígnias:** Conhecedor da Serra (cinco zonas e 240 pontos), Estrategista Preventivo (todos os desafios de prevenção sem pistas), Observador (Observatório consultado em todas as zonas), Outro Verão (dois finais diferentes no Diário da Época).
 - **Pistas e dificuldade:** dois erros seguidos dão uma pista; quem acerta tudo sem pistas pode repetir em modo difícil, com tempo contado.
 - **Encosta:** quatro estações e 2 500 € para limpar, plantar autóctones, plantar eucalipto ou vender madeira. No fim, um incêndio vindo da estrada sobe a encosta e o relatório explica, parcela a parcela, porque ardeu ou travou o fogo. Usa as variáveis do Tema 2: risco de incêndio, orçamento disponível e resiliência ecológica.
 - **Medição (KPI):** o quiz inicial e o desafio final "Qual foi a causa?" têm cinco perguntas cada e são comparados no fim; o cartão "O que fazer" conta quantas vezes é partilhado, guardado ou impresso.
 - **Observatório:** histórico, causas e risco estimado por zona, decomposto em quatro fatores, com uma frase-resumo no topo de cada zona (nível de risco e o fator que mais pesa). Depois de ver o parque de merendas e o trilho, aparece a pergunta "Porque é que o trilho tem mais risco?" (KPI do objetivo 3). Os valores são ilustrativos e o site diz onde encontrar os dados reais (ICNF e IPMA).
+
+### Diário da Época (GDD, capítulos 9 a 11)
+
+Narrativa ramificada de 13 nós (oito com escolhas, quatro finais e o balanço de setembro), num botão junto ao mapa. Os quatro episódios abrem com o progresso no mapa: Vigilante; duas zonas entre campismo, trilho e estrada; a floresta disponível; Guardião. Cada escolha mexe em quatro variáveis (risco, orçamento, resiliência da serra e confiança da comunidade) e não dá pontos.
+
+- **Fator de longo prazo:** plantar a faixa de folhosas em março só muda o risco (−15) e a resiliência (+20) ao entrar no alerta de agosto. Com a faixa, o final é FIM_1 ou FIM_2; sem ela, FIM_3 ou FIM_4. No mapa, a Meia Encosta fica a tracejado.
+- **Duas camadas de texto:** o texto curto com a regra prática e, em "Ver os números", a variação exata e as fontes (ICNF, IPMA). No balanço, a linha do tempo sublinha a decisão de março e há a tabela completa.
+- **Ligações ao Bloco 1:** a opção "Mostrar-lhe os números do Observatório" só fica disponível depois de consultar o Observatório; deixar passar o churrasco põe fumo nas janelas da cabine; "Voltar a março" recomeça só o diário.
 
 ## Tecnologias
 
@@ -57,14 +65,14 @@ src/
   cena/            cena de abertura (canvas) e respetivo CSS
   components/      painel do vigia, mapa, desafios, insígnias, avisos
     cena/          fundos e desenhos das cenas dos desafios
-  dados/           conteúdos em JSON: zonas, desafios, quiz, observatório
-  logica/          regras (níveis, desbloqueios, insígnias) e simulação da encosta
-  stores/vigia.js  estado global em Pinia (GDD, secção 7.2)
-  views/           mapa, zona, desafio, quiz, observatório, cartão
+  dados/           conteúdos em JSON: zonas, desafios, quiz, observatório, narrativa
+  logica/          regras (níveis, desbloqueios, insígnias), simulação da encosta e narrativa
+  stores/          vigia.js (GDD, secção 7.2) e epoca.js, o Diário da Época (secção 11.1)
+  views/           mapa, zona, desafio, quiz, observatório, cartão, diário
 tests/             testes em Vitest
 ```
 
-Os conteúdos estão separados do código (`src/dados/`), para a narrativa do Bloco 2 poder ser acrescentada no mesmo formato.
+Os conteúdos estão separados do código (`src/dados/`); a narrativa do Bloco 2 está em `src/dados/narrativa.json`, no mesmo formato.
 
 ### Estado global (Pinia)
 

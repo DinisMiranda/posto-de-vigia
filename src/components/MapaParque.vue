@@ -11,6 +11,8 @@ const props = defineProps({
   selecionada: { type: String, default: null },
   sugerida: { type: String, default: null },
   camada: { type: String, default: 'estado' },
+  /** Diário da Época: plantou-se a faixa de folhosas na Meia Encosta (NO_01, opção A) */
+  mosaico: { type: Boolean, default: false },
 });
 const emit = defineEmits(['escolher']);
 
@@ -122,6 +124,13 @@ function teclado(e, id) {
       <circle v-for="z in zonas" :key="z.id" :cx="z.mapa.x" :cy="z.mapa.y" r="110" fill="url(#mancha-risco)" :style="{ color: z.classe.cor }" />
     </g>
 
+    <!-- Meia Encosta: a faixa de folhosas plantada em março, a tracejado -->
+    <g v-if="mosaico" class="meia-encosta" transform="translate(48,-34)">
+      <path d="M672,478 C690,446 748,432 800,446 C838,458 846,500 812,520 C770,540 704,532 680,508 C672,498 668,488 672,478Z" />
+      <text x="758" y="484">Meia Encosta</text>
+      <text x="758" y="503" class="sub">folhosas</text>
+    </g>
+
     <!-- posto de vigia -->
     <g class="posto" :transform="`translate(${POSTO.x},${POSTO.y})`">
       <path d="M-9,8 L-5,-10 H5 L9,8 Z" />
@@ -167,6 +176,9 @@ function teclado(e, id) {
 
 <style scoped>
 .mapa { display: block; width: 100%; height: auto; user-select: none; }
+.meia-encosta path { fill: rgba(45, 106, 39, .1); stroke: #2D6A27; stroke-width: 2.5; stroke-dasharray: 9 6; }
+.meia-encosta text { font-family: var(--serif); font-style: italic; font-size: 16px; fill: #23321F; text-anchor: middle; }
+.meia-encosta .sub { font-size: 14px; fill: #2D6A27; }
 .fundo { fill: #E6E2CB; }
 .uso { pointer-events: none; mix-blend-mode: multiply; }
 .sombra-pino { fill: rgba(40, 28, 10, .22); transition: transform var(--dur-media) var(--ease-saida), opacity var(--dur-media); }
@@ -215,6 +227,8 @@ function teclado(e, id) {
   .zona .icone { transform: scale(1.6); }
   .zona .nome { font-size: 30px; stroke-width: 7; transform: translateY(20px); }
   .zona .detalhe { display: none; }
+  .meia-encosta text { font-size: 28px; }
+  .meia-encosta .sub { display: none; }
   .zona .alvo { r: 70; }
   .pulso { r: 54; }
   .posto text, .nome-rio, .quadricula text { display: none; }

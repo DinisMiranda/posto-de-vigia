@@ -1,4 +1,5 @@
 <script setup>
+import { useEpocaStore } from '../stores/epoca.js';
 /* As janelas da cabine: a mesma serra da abertura, já de noite, com o clarão do incêndio
    a noroeste. Liga o fim da cena (o zoom para dentro da janela) ao interior do posto. */
 const serra = (base, amp, f, fase) => {
@@ -6,6 +7,7 @@ const serra = (base, amp, f, fase) => {
   for (let x = 0; x <= 1200; x += 24) d += ` L${x},${(base - amp * (0.5 + 0.5 * Math.sin(x * f + fase)) - amp * 0.3 * Math.sin(x * f * 2.7 + fase)).toFixed(1)}`;
   return d + ' L1200,160 L0,160Z';
 };
+const epoca = useEpocaStore();
 const estrelas = Array.from({ length: 70 }, (_, i) => ({ x: (i * 173) % 1200, y: (i * 37) % 70 + 4, r: (i % 4) * 0.25 + 0.5, d: (i % 7) * 0.6 }));
 </script>
 
@@ -31,6 +33,11 @@ const estrelas = Array.from({ length: 70 }, (_, i) => ({ x: (i * 173) % 1200, y:
         <path d="M160,99 l3,-7 l3,7 M205,95 l3,-9 l3,9 M262,97 l3,-8 l3,8 M300,96 l4,-11 l4,11" stroke="#FFD27A" stroke-width="1.6" fill="none" />
       </g>
       <path d="M230,92 C220,70 250,58 238,36 C230,22 250,12 244,0" stroke="#7A5E6A" stroke-width="16" fill="none" opacity=".35" stroke-linecap="round" />
+      <!-- Diário da Época: as cinzas de julho (NO_03, opção C) deixam fumo do lado do parque de merendas -->
+      <g v-if="epoca.estado.marcas.susto" class="fumo-susto">
+        <path d="M760,124 C748,100 778,86 764,62 C754,44 774,30 768,10" stroke="#8C8394" stroke-width="13" fill="none" opacity=".38" stroke-linecap="round" />
+        <path d="M790,128 C784,112 800,102 794,86" stroke="#8C8394" stroke-width="8" fill="none" opacity=".3" stroke-linecap="round" />
+      </g>
       <path :d="serra(132, 22, 0.009, 4)" fill="#161D3A" />
       <path :d="serra(150, 16, 0.014, 2)" fill="#0B1022" />
     </svg>

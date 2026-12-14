@@ -11,6 +11,7 @@ const routes = [
   { path: '/observatorio/:id?', name: 'observatorio', component: () => import('./views/VistaObservatorio.vue'), props: true },
   { path: '/desafio-final', name: 'desafio-final', component: () => import('./views/VistaQuiz.vue'), props: { tipo: 'final' } },
   { path: '/cartao', name: 'cartao', component: () => import('./views/VistaCartao.vue') },
+  { path: '/diario', name: 'diario', component: () => import('./views/VistaDiario.vue') },
   { path: '/:caminho(.*)*', redirect: '/' },
 ];
 
