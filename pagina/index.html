@@ -239,7 +239,11 @@
       background: var(--madeira-2);
       box-shadow: 0 0 0 1px rgba(243, 234, 219, .12), 0 40px 80px -30px rgba(0, 0, 0, .9);
     }
-    .video-moldura iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-moldura iframe, .video-moldura video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+    .testes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 32px; }
+    .testes h3 { margin: 0 0 8px; }
+    .testes p { max-width: 62ch; margin: 0 0 12px; }
+    .video-legenda { max-width: 62ch; margin: 0 0 20px; color: var(--texto-2); }
     .video-brevemente {
       position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px;
       padding: 24px; text-align: center;
@@ -470,20 +474,35 @@
 
     <section id="video" class="seccao" aria-labelledby="video-titulo">
       <div class="contentor">
-        <h2 id="video-titulo">Vídeo de documentação</h2>
+        <h2 id="video-titulo">Vídeo demo</h2>
+        <p class="video-legenda">Dois minutos de jogo, sem som e com legendas no ecrã: a abertura, um desafio, o Observatório e uma época inteira do Diário, de março a setembro.</p>
         <div class="video-moldura">
-          <!-- VÍDEO DE DOCUMENTAÇÃO
-               Quando o vídeo estiver no YouTube, apaga o <div class="video-brevemente"> abaixo
-               e põe no lugar dele o embed, com o ID do vídeo:
+          <!-- VÍDEO DEMO. Se puserem um vídeo no YouTube, troquem o <video> por:
                <iframe src="https://www.youtube-nocookie.com/embed/ID_DO_VIDEO"
-                       title="Vídeo de documentação do Posto de Vigia"
+                       title="Vídeo do Posto de Vigia"
                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                       referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-               Atualiza também o cartão "Vídeo de documentação" na secção #ligacoes. -->
-          <div class="video-brevemente">
-            <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3"><circle cx="32" cy="32" r="29"/><path d="M26 21v22l17-11Z" fill="currentColor" stroke="none"/></svg>
-            <strong>Vídeo de documentação: brevemente</strong>
-            <span>O vídeo vai ficar aqui assim que estiver pronto.</span>
+                       referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe> -->
+          <video controls preload="none" playsinline poster="demo-poster.jpg" width="1280" height="720"
+                 aria-label="Vídeo demo do Posto de Vigia, sem som, com legendas no ecrã">
+            <source src="demo.mp4" type="video/mp4">
+            <a href="demo.mp4">Descarregar o vídeo demo (MP4, 9 MB)</a>
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <section id="testes" class="seccao" aria-labelledby="testes-titulo" style="padding-top: 0">
+      <div class="contentor">
+        <h2 id="testes-titulo">Como foi testado</h2>
+        <div class="testes">
+          <div>
+            <h3>Com IA</h3>
+            <p>62 testes automáticos verificam as regras, a narrativa e os dados guardados, em cada publicação. Um agente de IA reviu o código antes de cada versão.</p>
+            <p>Dois agentes de IA jogaram sem ver o código, no papel das personas do projeto: a Rita, no telemóvel, e o Tiago, no computador. Concluíram as seis tarefas do guião de testes e apontaram o que os confundiu. O mais importante: os números da decisão de março só mostram o efeito de agosto a quem abre “Ver os números”.</p>
+          </div>
+          <div>
+            <h3>Com pessoas</h3>
+            <p>Na Semana 13, entre seis e oito colegas de outros grupos jogam individualmente, no próprio telemóvel, enquanto pensam em voz alta. No fim respondem à System Usability Scale e à Narrative Engagement Scale. A medida principal é se ligam o final do verão à decisão de março sem ajuda.</p>
           </div>
         </div>
       </div>
@@ -515,12 +534,11 @@
             </a>
           </li>
           <li>
-            <!-- Quando houver vídeo, troca este <div> por um <a href="https://www.youtube.com/watch?v=ID_DO_VIDEO"> -->
-            <div class="indisponivel">
+            <a href="#video">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></svg>
-              <strong>Vídeo de documentação</strong>
-              <span>Brevemente.</span>
-            </div>
+              <strong>Vídeo demo</strong>
+              <span>Dois minutos de jogo, de março a setembro.</span>
+            </a>
           </li>
         </ul>
       </div>
