@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowLeft, Lock, Info, Telescope } from 'lucide-vue-next';
 import { useVigiaStore } from '../stores/vigia.js';
-import { ZONAS, zonaPorId, classeDe } from '../logica/regras.js';
+import { ZONAS, zonaPorId, classeDe, resumoZona } from '../logica/regras.js';
 import obs from '../dados/observatorio.json';
 import InsigniaArte from '../components/InsigniaArte.vue';
 
@@ -50,6 +50,18 @@ const contribuicoes = computed(() => dados.value && obs.fatores.map(f => ({
   ...f, valor: dados.value.fatores[f.id], pontos: Math.round(100 * f.peso * dados.value.fatores[f.id]), max: Math.round(100 * f.peso),
 })).sort((a, b) => b.pontos - a.pontos));
 const principal = computed(() => contribuicoes.value?.[0]);
+
+const resumo = computed(() => atual.value && resumoZona(atual.value));
+
+// ---------- pergunta do trilho (GDD 1.1 e 2.1): aparece depois de ver as duas zonas ----------
+const viuAsDuas = computed(() => (s.consultasObservatorio.merendas || 0) > 0 && (s.consultasObservatorio.trilho || 0) > 0);
+// mostra a última resposta guardada, para não aparecer em branco depois de recarregar
+const escolhidos = ref([...(s.perguntaTrilho?.fatores || [])]);
+const resposta = ref(s.perguntaTrilho ? s.perguntaTrilho.acertou : null);
+function responder() {
+  if (!escolhidos.value.length) return;
+  resposta.value = s.responderPerguntaTrilho(escolhidos.value);
+}
 
 const comparacao = computed(() => ZONAS.map(z => ({
   ...z, risco: s.riscoPorZona[z.id], total: obs.zonas[z.id].ocorrencias.reduce((a, b) => a + b, 0),
@@ -97,6 +109,8 @@ const comparacao = computed(() => ZONAS.map(z => ({
           <p class="classe">{{ classeDe(risco).nome }}</p>
         </div>
       </div>
+
+      <p class="resumo">Risco {{ resumo.classe.toLowerCase() }} ({{ resumo.risco }}%). O que mais pesa: {{ resumo.fatorNome.toLowerCase() }}.</p>
 
       <div class="graficos">
         <figure class="grafico">
@@ -149,6 +163,25 @@ const comparacao = computed(() => ZONAS.map(z => ({
       </div>
     </section>
 
+    <section v-if="viuAsDuas" class="pergunta papel" aria-labelledby="pergunta-titulo">
+      <h3 id="pergunta-titulo">O parque de merendas tem mais gente. Porque é que o trilho tem mais risco?</h3>
+      <p class="nota">Compara os fatores das duas zonas e escolhe os que explicam a diferença.</p>
+      <form @submit.prevent="responder">
+        <fieldset>
+          <legend class="sr">Fatores</legend>
+          <label v-for="f in obs.fatores" :key="f.id" class="opcao-fator">
+            <input v-model="escolhidos" type="checkbox" :value="f.id" />
+            <span><strong>{{ f.nome }}</strong> <span class="comp">merendas {{ Math.round(obs.zonas.merendas.fatores[f.id] * 100) }}, trilho {{ Math.round(obs.zonas.trilho.fatores[f.id] * 100) }}</span></span>
+          </label>
+        </fieldset>
+        <button type="submit" class="botao secundario no-papel" :disabled="!escolhidos.length">Responder</button>
+      </form>
+      <p class="retorno" aria-live="polite">
+        <template v-if="resposta === true">Certo. O trilho tem mais mato acumulado, mais declive e menos vigilância. Os visitantes pesam mais nas merendas, mas não chegam para compensar.</template>
+        <template v-else-if="resposta === false">Ainda não. Procura os fatores em que o trilho está pior do que as merendas e deixa de fora o que joga a favor do trilho.</template>
+      </p>
+    </section>
+
     <section v-if="s.eGuardiao" class="comparar papel">
       <h3>Comparar as cinco zonas</h3>
       <p class="nota">Acesso completo de Guardião. Mais ocorrências não quer dizer mais risco: compara a estrada com a floresta de produção.</p>
@@ -183,7 +216,8 @@ const comparacao = computed(() => ZONAS.map(z => ({
 .topo-painel h3 { font-size: 1.9rem; }
 .nota { color: #4D5A47; margin-top: 4px; max-width: 60ch; }
 .risco { border-left: 6px solid var(--c); padding-left: 14px; }
-.risco .rotulo { font-size: .85rem; color: #4D5A47; }
+.risco .rotulo { font-size: var(--t-rotulo); color: #4D5A47; }
+.resumo { font-family: var(--serif); font-size: 1.3rem; line-height: 1.35; padding: 12px 16px; background: rgba(35, 50, 31, .07); border-left: 4px solid var(--tinta); }
 .risco .numero { font-family: var(--serif); font-size: 3.2rem; font-weight: 700; line-height: 1; }
 .risco .numero span { font-size: 1.6rem; }
 .risco .classe { font-weight: 700; }
@@ -194,11 +228,11 @@ figcaption { font-weight: 700; margin-bottom: 8px; }
 .svg-envolvente svg { display: block; width: 100%; height: auto; overflow: visible; }
 .grelha line { stroke: rgba(35, 50, 31, .15); stroke-width: 1; }
 .grelha line.base { stroke: rgba(35, 50, 31, .5); }
-.grelha text, .eixo { font: 500 11px var(--cond); fill: #4D5A47; }
+.grelha text, .eixo { font: 500 15px var(--cond); fill: #4D5A47; }
 .barra { fill: #4F7356; transition: fill .15s; }
 .barra.ativa { fill: #2F4F36; }
 .dica rect { fill: var(--tinta); }
-.dica text { font: 600 12px var(--cond); fill: var(--carta); }
+.dica text { font: 600 15px var(--cond); fill: var(--carta); }
 .hbarras { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .hbarras li { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr 44px; gap: 4px 10px; align-items: center; }
 .hbarras .nome { font-size: .95rem; }
@@ -210,13 +244,20 @@ figcaption { font-weight: 700; margin-bottom: 8px; }
 .fatores { border-top: 1px dashed rgba(35, 50, 31, .35); padding-top: 18px; }
 .fatores h4 { font-family: var(--serif); font-size: 1.35rem; }
 .explica { margin: 4px 0 14px; }
-.fatores-lista .txt { grid-column: 1 / -1; font-size: .85rem; color: #6E7468; margin-top: -4px; }
+.fatores-lista .txt { grid-column: 1 / -1; font-size: var(--t-nota); color: #6E7468; margin-top: -4px; }
 .soma { margin-top: 12px; font-size: .95rem; color: #4D5A47; }
 .comparar { margin-top: 22px; padding: 22px 24px; }
 .comparar h3 { font-size: 1.5rem; }
 table { width: 100%; border-collapse: collapse; margin-top: 12px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px dashed rgba(35, 50, 31, .3); }
-thead th { font-size: .85rem; color: #4D5A47; }
+thead th { font-size: var(--t-rotulo); color: #4D5A47; }
+.pergunta { margin-top: 22px; padding: 22px 24px; color-scheme: light; }
+.pergunta h3 { font-size: 1.5rem; max-width: 40ch; }
+.pergunta fieldset { border: 0; padding: 0; margin: 14px 0; display: grid; gap: 8px; }
+.opcao-fator { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border: 1px solid rgba(35, 50, 31, .3); border-radius: var(--raio); cursor: pointer; }
+.opcao-fator input { width: 20px; height: 20px; accent-color: var(--tinta); flex: none; }
+.opcao-fator .comp { display: block; font-size: var(--t-nota); color: #4D5A47; }
+.retorno { margin-top: 12px; font-weight: 600; max-width: 60ch; }
 .ponto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 @media (max-width: 820px) {
   .graficos { grid-template-columns: 1fr; }

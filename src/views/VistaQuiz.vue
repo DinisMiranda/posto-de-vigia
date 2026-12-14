@@ -80,9 +80,6 @@ const objetivo = computed(() => (s.desafioFinal ?? 0) >= 4);
 
     <!-- quiz inicial já feito -->
     <section v-if="jaFeito && !terminado" class="caderno-campo cartao">
-      <span class="fita esq" aria-hidden="true"></span>
-      <span class="fita dir" aria-hidden="true"></span>
-      <div class="carimbo" aria-hidden="true"><span>Posto de Vigia</span><strong>{{ final ? 'Ocorrências' : 'Registo' }}</strong><span>Serra da Estrela</span></div>
       <h3>Já fizeste o quiz inicial</h3>
       <p>Acertaste {{ s.quizInicial }} de 5. Esse é o teu ponto de partida: vais compará-lo com o desafio final.</p>
       <button type="button" class="botao primario" @click="continuar">Continuar <ArrowRight aria-hidden="true" /></button>
@@ -90,9 +87,6 @@ const objetivo = computed(() => (s.desafioFinal ?? 0) >= 4);
 
     <!-- perguntas -->
     <section v-else-if="!terminado" class="caderno-campo cartao" aria-live="polite">
-      <span class="fita esq" aria-hidden="true"></span>
-      <span class="fita dir" aria-hidden="true"></span>
-      <div class="carimbo" aria-hidden="true"><span>Posto de Vigia</span><strong>{{ final ? 'Ocorrências' : 'Registo' }}</strong><span>Serra da Estrela</span></div>
       <div class="topo-caderno">
         <MarcasProgresso :total="dados.perguntas.length" :feitas="indice + (respondida ? 1 : 0)" />
         <p class="numero">{{ final ? 'Caso' : 'Pergunta' }} {{ indice + 1 }} de {{ dados.perguntas.length }}</p>
@@ -129,9 +123,6 @@ const objetivo = computed(() => (s.desafioFinal ?? 0) >= 4);
 
     <!-- fim do quiz inicial -->
     <section v-else-if="!final" class="caderno-campo cartao fim">
-      <span class="fita esq" aria-hidden="true"></span>
-      <span class="fita dir" aria-hidden="true"></span>
-      <div class="carimbo" aria-hidden="true"><span>Posto de Vigia</span><strong>{{ final ? 'Ocorrências' : 'Registo' }}</strong><span>Serra da Estrela</span></div>
       <p class="grande">{{ acertos }}<span>/5</span></p>
       <h3>Ponto de partida registado</h3>
       <p>Não mostramos as respostas agora: vais descobri-las nas zonas do parque. No fim, o desafio “Qual foi a causa?” mostra quanto aprendeste.</p>
@@ -140,9 +131,6 @@ const objetivo = computed(() => (s.desafioFinal ?? 0) >= 4);
 
     <!-- fim do desafio final: comparação com o quiz inicial (KPI do objetivo 1) -->
     <section v-else class="caderno-campo cartao fim">
-      <span class="fita esq" aria-hidden="true"></span>
-      <span class="fita dir" aria-hidden="true"></span>
-      <div class="carimbo" aria-hidden="true"><span>Posto de Vigia</span><strong>{{ final ? 'Ocorrências' : 'Registo' }}</strong><span>Serra da Estrela</span></div>
       <h3>Resultado</h3>
       <div class="comparacao" role="img" :aria-label="`Quiz inicial: ${s.quizInicial ?? 0} de 5. Desafio final: ${acertos} de 5.`">
         <div class="coluna">

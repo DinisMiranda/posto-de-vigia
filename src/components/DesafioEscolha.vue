@@ -96,8 +96,6 @@ onBeforeUnmount(() => clearInterval(relogio));
 
 <template>
   <section class="caderno-campo cartao" aria-live="polite">
-    <span class="fita esq" aria-hidden="true"></span>
-    <span class="fita dir" aria-hidden="true"></span>
     <div class="topo">
       <MarcasProgresso :total="perguntas.length" :feitas="indice + (resolvida ? 1 : 0)" />
       <p class="numero">Pergunta {{ indice + 1 }} de {{ perguntas.length }}</p>

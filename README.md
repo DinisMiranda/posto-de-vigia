@@ -13,19 +13,19 @@ A página abre com um dia inteiro no posto de vigia, contado pelo scroll: de man
 |---|---|---|
 | Parque de merendas | Fogueiras e churrascos fora dos locais próprios | Cena + decisão (guiado) |
 | Parque de campismo | Fogareiros, fogo de campo e lanternas voadoras | Cena + decisão |
-| Trilho pedestre | Beatas e lixo deixados no mato | Cena + decisão |
+| Trilho pedestre | Beatas e lixo, como vidro, deixados no mato | Cena + decisão |
 | Estrada do parque | Carros sobre erva seca, faíscas e beatas pela janela | Cena + decisão |
 | Floresta de produção | Maquinaria em dias de calor e combustível acumulado | Decisão + gestão da encosta |
 
 ### Sistema gamificado (GDD, capítulos 5 a 7)
 
 - **Pontos de Vigilância:** +10 por resposta certa, +5 de bónus por desafio sem pistas, +5 no modo difícil sem erros. Conta sempre a melhor tentativa.
-- **Níveis:** Visitante (quiz inicial e parque de merendas guiado) → Vigilante (40 pontos e merendas concluídas; abre campismo, trilho e estrada; depois a floresta) → Guardião (240 pontos e as cinco zonas; abre o desafio final e o Observatório completo).
-- **Insígnias:** Guardião da Floresta (cinco zonas), Estrategista Preventivo (todos os desafios de prevenção sem pistas), Observador (Observatório consultado em todas as zonas).
+- **Níveis:** Visitante (quiz inicial e parque de merendas guiado) → Vigilante (40 pontos e merendas concluídas; abre campismo, trilho e estrada; depois a floresta) → Guardião (240 pontos e as cinco zonas; abre o desafio final e o Observatório completo). Quem já concluiu as zonas de um nível mas não tem os pontos pode "Avançar sem a pontuação" e ganhá-los depois.
+- **Insígnias:** Conhecedor da Serra (cinco zonas e 240 pontos), Estrategista Preventivo (todos os desafios de prevenção sem pistas), Observador (Observatório consultado em todas as zonas).
 - **Pistas e dificuldade:** dois erros seguidos dão uma pista; quem acerta tudo sem pistas pode repetir em modo difícil, com tempo contado.
 - **Encosta:** quatro estações e 2 500 € para limpar, plantar autóctones, plantar eucalipto ou vender madeira. No fim, um incêndio vindo da estrada sobe a encosta e o relatório explica, parcela a parcela, porque ardeu ou travou o fogo. Usa as variáveis do Tema 2: risco de incêndio, orçamento disponível e resiliência ecológica.
 - **Medição (KPI):** o quiz inicial e o desafio final "Qual foi a causa?" têm cinco perguntas cada e são comparados no fim; o cartão "O que fazer" conta quantas vezes é partilhado, guardado ou impresso.
-- **Observatório:** histórico, causas e risco estimado por zona, decomposto em quatro fatores. Os valores são ilustrativos e o site diz onde encontrar os dados reais (ICNF e IPMA).
+- **Observatório:** histórico, causas e risco estimado por zona, decomposto em quatro fatores, com uma frase-resumo no topo de cada zona (nível de risco e o fator que mais pesa). Depois de ver o parque de merendas e o trilho, aparece a pergunta "Porque é que o trilho tem mais risco?" (KPI do objetivo 3). Os valores são ilustrativos e o site diz onde encontrar os dados reais (ICNF e IPMA).
 
 ## Tecnologias
 
@@ -72,12 +72,16 @@ Os conteúdos estão separados do código (`src/dados/`), para a narrativa do Bl
 |---|---|---|---|
 | `zonas` | Array de objetos | 5 zonas; só a 1.ª aberta | `abrirZona(id)`, `concluirZona(id)` |
 | `pontosVigilancia` | Number | 0 | `adicionarPontos(valor)` |
-| `nivel` | String | `'visitante'` | `atualizarNivel()` |
+| `nivel` | String | `'visitante'` | `atualizarNivel()`, `avancarSemPontuacao()` |
 | `desafiosConcluidos` | Array de strings | `[]` | `concluirDesafio(id, resultado)` |
 | `insignias` | Array de strings | `[]` | `desbloquearInsignia(id)` |
 | `quizInicial` | Number (0-5) ou null | `null` | `registarQuizInicial(acertos)` |
 | `riscoPorZona` | Object {zona: 0-100} | calculado | `carregarObservatorio()` |
 | `encosta` | Object {orcamento, parcelas, ...} | 2 500 € | `gastar()`, `avancarEstacao()`, `simularVerao()` |
+| `resultados` | Object {desafio: {pontos, semPistas, dificil}} | `{}` | `concluirDesafio(...)`: guarda a melhor tentativa |
+| `consultasObservatorio` | Object {zona: n.º de consultas} | `{}` | `abrirObservatorio(id)` |
+| `avancosSemPontuacao` | Array de strings | `[]` | `avancarSemPontuacao()` |
+| `perguntaTrilho` | Object {acertou, fatores, tentativas} ou null | `null` | `responderPerguntaTrilho(fatores)` |
 
 ## Versões anteriores
 

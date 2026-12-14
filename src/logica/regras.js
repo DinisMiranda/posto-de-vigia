@@ -1,6 +1,7 @@
 /* Regras do sistema gamificado (GDD, capítulos 5 e 7). Funções puras, sem estado. */
 import zonas from '../dados/zonas.json';
 import desafios from '../dados/desafios.json';
+import observatorio from '../dados/observatorio.json';
 
 export const ZONAS = zonas;
 export const DESAFIOS = desafios;
@@ -16,7 +17,7 @@ export const NIVEIS = [
 export const indiceNivel = id => NIVEIS.findIndex(n => n.id === id);
 
 export const INSIGNIAS = [
-  { id: 'guardiao-floresta', nome: 'Guardião da Floresta', criterio: 'Concluir as cinco zonas do parque.', motivacao: 'Competência + Relacionamento' },
+  { id: 'conhecedor-serra', nome: 'Conhecedor da Serra', criterio: 'Concluir as cinco zonas do parque com 240 pontos de Vigilância.', motivacao: 'Competência + Relacionamento' },
   { id: 'estrategista', nome: 'Estrategista Preventivo', criterio: 'Concluir todos os desafios de prevenção sem pistas.', motivacao: 'Competência' },
   { id: 'observador', nome: 'Observador', criterio: 'Consultar o Observatório em todas as zonas.', motivacao: 'Autonomia (exploração)' },
 ];
@@ -82,12 +83,19 @@ export function faltaParaProximo(nivel, pontos, concluidos) {
   };
 }
 
+/** "Avançar sem a pontuação" (GDD 5.2): as zonas do próximo nível estão feitas, mas faltam pontos. */
+export function podeAvancarSemPontuacao(nivel, pontos, concluidos) {
+  const prox = NIVEIS[indiceNivel(nivel) + 1];
+  if (!prox) return false;
+  return prox.zonas.every(z => zonaConcluida(z, concluidos)) && pontos < prox.pontos;
+}
+
 export const desafiosDePrevencao = () => Object.keys(DESAFIOS).filter(id => DESAFIOS[id].categoria === 'prevencao');
 
 /** Insígnias que o estado atual já justifica. */
-export function insigniasMerecidas({ concluidos, resultados, consultas }) {
+export function insigniasMerecidas({ concluidos, resultados, consultas, pontos = 0 }) {
   const ganhas = [];
-  if (ZONAS.every(z => zonaConcluida(z.id, concluidos))) ganhas.push('guardiao-floresta');
+  if (ZONAS.every(z => zonaConcluida(z.id, concluidos)) && pontos >= NIVEIS[2].pontos) ganhas.push('conhecedor-serra');
   if (desafiosDePrevencao().every(id => resultados[id]?.semPistas)) ganhas.push('estrategista');
   if (ZONAS.every(z => (consultas[z.id] || 0) > 0)) ganhas.push('observador');
   return ganhas;
@@ -96,4 +104,28 @@ export function insigniasMerecidas({ concluidos, resultados, consultas }) {
 /** Próxima zona a sugerir no alerta do mapa (gatilho do ciclo de envolvimento). */
 export function zonaSugerida(estados) {
   return ZONAS.find(z => estados[z.id] === 'por-explorar') || null;
+}
+
+// ---------- Observatório (GDD 1.1, 2.1 e 4.2) ----------
+
+/** Risco estimado de uma zona (0-100), com o modelo simplificado do Observatório. */
+export function riscoZona(id) {
+  const z = observatorio.zonas[id];
+  return Math.round(100 * observatorio.fatores.reduce((s, f) => s + f.peso * z.fatores[f.id], 0));
+}
+
+/** Frase-resumo de uma zona: o risco, a classe do IPMA e o fator que mais pesa. */
+export function resumoZona(id) {
+  const z = observatorio.zonas[id];
+  const risco = riscoZona(id);
+  const principal = [...observatorio.fatores].sort((a, b) => b.peso * z.fatores[b.id] - a.peso * z.fatores[a.id])[0];
+  return { risco, classe: classeDe(risco).nome, fator: principal.id, fatorNome: principal.nome };
+}
+
+/** «Porque é que o trilho tem mais risco?»: certa com pelo menos dois dos três fatores em que o
+    trilho está pior (combustível, declive, vigilância) e sem apontar os visitantes. */
+export const FATORES_TRILHO = ['combustivel', 'declive', 'vigilancia'];
+export function avaliarPerguntaTrilho(fatores) {
+  if (fatores.includes('visitantes')) return false;
+  return fatores.filter(f => FATORES_TRILHO.includes(f)).length >= 2;
 }

@@ -90,7 +90,7 @@ const max = computed(() => pontosMaximos(props.desafio) + (d.value.tipo !== 'enc
 .etiqueta { color: var(--lampada); }
 .resultado { max-width: 640px; animation: pousar .45s var(--ease-saida); }
 @keyframes pousar { from { opacity: 0; transform: translateY(14px) rotate(-1deg); } }
-.etiqueta-r { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #4D5A47; }
+.etiqueta-r { font-size: var(--t-rotulo); font-weight: 600; color: #4D5A47; }
 .total { font-family: var(--serif); font-size: 1.4rem; margin-top: 4px; }
 .total strong { font-size: 3.4rem; line-height: 1; }
 .contas { list-style: none; padding: 0; margin: 14px 0 0; border-top: 1px dashed rgba(35, 50, 31, .35); }

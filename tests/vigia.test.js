@@ -55,12 +55,12 @@ describe('store do posto de vigia', () => {
     expect(s.pontosVigilancia).toBe(35);
   });
 
-  it('chega a Guardião e ganha o Guardião da Floresta com tudo concluído', () => {
+  it('chega a Guardião e ganha o Conhecedor da Serra com tudo concluído', () => {
     const s = useVigiaStore();
     concluirTudo(s, Object.keys(DESAFIOS));
     expect(s.zonasConcluidas).toBe(5);
     expect(s.nivel).toBe('guardiao');
-    expect(s.insignias).toContain('guardiao-floresta');
+    expect(s.insignias).toContain('conhecedor-serra');
     expect(s.insignias).toContain('estrategista');
   });
 

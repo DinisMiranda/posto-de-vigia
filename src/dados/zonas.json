@@ -37,10 +37,10 @@
     "id": "trilho",
     "nome": "Trilho pedestre",
     "comArtigo": "o trilho pedestre",
-    "causa": "Beatas e lixo deixados no mato",
+    "causa": "Beatas e lixo, como vidro, deixados no mato",
     "resumo": "Um trilho de 8 km entre pinhal e carvalhal. Quem passa nem sempre leva o que trouxe.",
     "alerta": "Muitos caminhantes no trilho e a vegetação está muito seca.",
-    "dica": "Não fumes dentro da floresta e leva o lixo contigo. Se vires fumo, liga 112 e diz onde estás.",
+    "dica": "Não fumes dentro da floresta e leva o lixo contigo. Se vires fumo, liga 112 (ou 117) e diz onde estás.",
     "desafios": [
       "trilho-cena",
       "trilho-escolha"

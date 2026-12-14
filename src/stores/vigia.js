@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import { computed, ref, watch } from 'vue';
 import {
   ZONAS, DESAFIOS, NIVEIS, INSIGNIAS, estadoZona, nivelMerecido, insigniasMerecidas,
-  faltaParaProximo, indiceNivel, zonaSugerida, classeDe,
+  faltaParaProximo, indiceNivel, zonaSugerida, classeDe, podeAvancarSemPontuacao, riscoZona, avaliarPerguntaTrilho,
 } from '../logica/regras.js';
 import * as encostaLogica from '../logica/encosta.js';
 import observatorio from '../dados/observatorio.json';
@@ -27,6 +27,8 @@ function estadoInicial() {
     consultasObservatorio: {},
     cartao: { partilhado: 0, guardado: 0, impresso: 0 },
     encosta: encostaLogica.novaEncosta(),
+    avancosSemPontuacao: [],
+    perguntaTrilho: null,
   };
 }
 
@@ -37,6 +39,14 @@ export const useVigiaStore = defineStore('vigia', () => {
   const base = { ...inicial, ...guardado };
   base.zonas = inicial.zonas.map(z => ({ ...z, ...(guardado.zonas?.find(g => g.id === z.id) || {}) }));
   if (!guardado.encosta?.parcelas) base.encosta = inicial.encosta;
+  // GDD v6: a insígnia "Guardião da Floresta" passou a "Conhecedor da Serra", que pede também 240 pontos
+  if (Array.isArray(base.insignias) && base.insignias.includes('guardiao-floresta')) {
+    const merece = insigniasMerecidas({
+      concluidos: base.desafiosConcluidos || [], resultados: base.resultados || {},
+      consultas: base.consultasObservatorio || {}, pontos: base.pontosVigilancia || 0,
+    }).includes('conhecedor-serra');
+    base.insignias = [...new Set(base.insignias.map(i => (i === 'guardiao-floresta' ? (merece ? 'conhecedor-serra' : null) : i)).filter(Boolean))];
+  }
 
   const zonas = ref(base.zonas);
   const pontosVigilancia = ref(base.pontosVigilancia);
@@ -50,6 +60,10 @@ export const useVigiaStore = defineStore('vigia', () => {
   const encosta = ref(base.encosta);
   /** Quantas vezes o cartão "O que fazer" foi partilhado, guardado ou impresso (KPI do objetivo 2). */
   const cartao = ref(base.cartao);
+  /** Níveis a que se passou com "Avançar sem a pontuação" (GDD 5.2 e 7.2). */
+  const avancosSemPontuacao = ref(base.avancosSemPontuacao);
+  /** Resposta à pergunta do Observatório sobre o trilho (KPI do objetivo 3). Não dá pontos. */
+  const perguntaTrilho = ref(base.perguntaTrilho);
   /** Fila de novidades a mostrar (subida de nível, insígnia). Não é guardada. */
   const novidades = ref([]);
 
@@ -67,6 +81,7 @@ export const useVigiaStore = defineStore('vigia', () => {
     const r = abertas.length ? Math.max(...abertas) : Math.round(Object.values(riscoPorZona.value).reduce((a, b) => a + b, 0) / ZONAS.length);
     return { valor: r, ...classeDe(r) };
   });
+  const podeAvancar = computed(() => podeAvancarSemPontuacao(nivel.value, pontosVigilancia.value, desafiosConcluidos.value));
   const encostaMetricas = computed(() => encostaLogica.metricas(encosta.value.parcelas));
 
   // ---------- ações (nomes do GDD, 7.2) ----------
@@ -90,6 +105,19 @@ export const useVigiaStore = defineStore('vigia', () => {
   function adicionarPontos(valor) {
     pontosVigilancia.value += Math.max(0, valor);
     atualizarNivel();
+    verificarInsignias();
+  }
+
+  /** Passa ao nível seguinte com as zonas concluídas mas sem os pontos. Os pontos em falta
+      ganham-se depois, a repetir desafios; a insígnia Conhecedor da Serra continua a pedi-los. */
+  function avancarSemPontuacao() {
+    if (!podeAvancar.value) return false;
+    const prox = NIVEIS[indiceNivel(nivel.value) + 1];
+    nivel.value = prox.id;
+    avancosSemPontuacao.value.push(prox.id);
+    novidades.value.push({ tipo: 'nivel', id: prox.id });
+    atualizarZonas();
+    return true;
   }
 
   function atualizarNivel() {
@@ -133,15 +161,14 @@ export const useVigiaStore = defineStore('vigia', () => {
       concluidos: desafiosConcluidos.value,
       resultados: resultados.value,
       consultas: consultasObservatorio.value,
+      pontos: pontosVigilancia.value,
     })) desbloquearInsignia(id);
   }
 
   /** Risco estimado por zona (0-100), com o modelo simplificado do Observatório. */
   function carregarObservatorio() {
     const out = {};
-    for (const [id, z] of Object.entries(observatorio.zonas)) {
-      out[id] = Math.round(100 * observatorio.fatores.reduce((s, f) => s + f.peso * z.fatores[f.id], 0));
-    }
+    for (const id of Object.keys(observatorio.zonas)) out[id] = riscoZona(id);
     return out;
   }
 
@@ -151,6 +178,16 @@ export const useVigiaStore = defineStore('vigia', () => {
     consultasObservatorio.value[id] = (consultasObservatorio.value[id] || 0) + 1;
     verificarInsignias();
     return true;
+  }
+
+  function responderPerguntaTrilho(fatores) {
+    const certo = avaliarPerguntaTrilho(fatores);
+    perguntaTrilho.value = {
+      acertou: !!perguntaTrilho.value?.acertou || certo,
+      fatores: [...fatores],
+      tentativas: (perguntaTrilho.value?.tentativas || 0) + 1,
+    };
+    return certo;
   }
 
   function registarQuizInicial(acertos) {
@@ -192,6 +229,8 @@ export const useVigiaStore = defineStore('vigia', () => {
     consultasObservatorio.value = {};
     cartao.value = novo.cartao;
     encosta.value = novo.encosta;
+    avancosSemPontuacao.value = [];
+    perguntaTrilho.value = null;
     novidades.value = [];
   }
 
@@ -199,7 +238,7 @@ export const useVigiaStore = defineStore('vigia', () => {
 
   // guarda o progresso no navegador
   watch(
-    [zonas, pontosVigilancia, nivel, desafiosConcluidos, resultados, insignias, quizInicial, desafioFinal, consultasObservatorio, cartao, encosta],
+    [zonas, pontosVigilancia, nivel, desafiosConcluidos, resultados, insignias, quizInicial, desafioFinal, consultasObservatorio, cartao, encosta, avancosSemPontuacao, perguntaTrilho],
     () => {
       try {
         localStorage.setItem(CHAVE, JSON.stringify({
@@ -207,6 +246,7 @@ export const useVigiaStore = defineStore('vigia', () => {
           desafiosConcluidos: desafiosConcluidos.value, resultados: resultados.value, insignias: insignias.value,
           quizInicial: quizInicial.value, desafioFinal: desafioFinal.value,
           consultasObservatorio: consultasObservatorio.value, cartao: cartao.value, encosta: encosta.value,
+          avancosSemPontuacao: avancosSemPontuacao.value, perguntaTrilho: perguntaTrilho.value,
         }));
       } catch { /* modo privado ou armazenamento cheio: o jogo continua sem guardar */ }
     },
@@ -215,10 +255,10 @@ export const useVigiaStore = defineStore('vigia', () => {
 
   return {
     zonas, pontosVigilancia, nivel, desafiosConcluidos, resultados, insignias, quizInicial, desafioFinal,
-    consultasObservatorio, cartao, encosta, novidades,
-    estados, nivelAtual, proximoNivel, sugestao, zonasConcluidas, eGuardiao, riscoPorZona, perigoDoDia, encostaMetricas,
+    consultasObservatorio, cartao, encosta, novidades, avancosSemPontuacao, perguntaTrilho,
+    estados, podeAvancar, nivelAtual, proximoNivel, sugestao, zonasConcluidas, eGuardiao, riscoPorZona, perigoDoDia, encostaMetricas,
     atualizarZonas, abrirZona, concluirZona, adicionarPontos, atualizarNivel, concluirDesafio, desbloquearInsignia,
-    carregarObservatorio, abrirObservatorio, registarQuizInicial, registarDesafioFinal, registarCartao,
+    carregarObservatorio, abrirObservatorio, responderPerguntaTrilho, avancarSemPontuacao, registarQuizInicial, registarDesafioFinal, registarCartao,
     gastar, recalcularMetricas, avancarEstacao, simularVerao, reiniciarEncosta, reiniciar,
   };
 });

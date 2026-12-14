@@ -131,7 +131,7 @@ function imprimir() { s.registarCartao('impresso'); print(); }
 .vista-cartao { max-width: 720px; margin: 0 auto; }
 .cartao { padding: 0 0 22px; overflow: hidden; border-top: 10px solid var(--brasa); }
 .cartao header { padding: 24px 28px 8px; }
-.cartao-marca { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #4D5A47; }
+.cartao-marca { font-size: var(--t-rotulo); font-weight: 600; color: #4D5A47; }
 .cartao h3 { font-size: 3rem; line-height: 1; margin-top: 8px; }
 .sub { font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: #4D5A47; }
 ol { list-style: none; padding: 0 28px; margin: 14px 0 0; display: grid; gap: 14px; counter-reset: dica; }

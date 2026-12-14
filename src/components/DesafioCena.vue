@@ -188,7 +188,7 @@ function teclado(e, a) {
 .explicacao { background: var(--madeira-2); border: 1px solid var(--madeira-3); border-radius: var(--raio); padding: 16px 18px; min-height: 120px; }
 .explicacao h4 { font-family: var(--serif); font-size: 1.3rem; margin: 4px 0 6px; }
 .instrucao { font-family: var(--serif); font-size: 1.2rem; }
-.tipo { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .9rem; text-transform: uppercase; letter-spacing: .06em; }
+.tipo { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: var(--t-rotulo); }
 .tipo.risco { color: var(--mau-madeira); }
 .tipo.ok { color: var(--bom-madeira); }
 .pista { display: flex; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: rgba(240, 180, 60, .14); color: #F6D58E; }

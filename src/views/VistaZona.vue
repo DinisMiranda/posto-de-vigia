@@ -37,7 +37,6 @@ const desafios = computed(() => zona.value.desafios.map((id, i) => {
 
     <ol class="desafios">
       <li v-for="(d, i) in desafios" :key="d.id" class="papel desafio" :class="{ feito: d.r, indisponivel: !d.disponivel }">
-        <span class="fita" :class="i % 2 ? 'dir' : 'esq'" aria-hidden="true"></span>
         <span v-if="d.r" class="selo-feito" aria-hidden="true">Feito</span>
         <p class="passo">Desafio {{ i + 1 }} · <component :is="d.tipoInfo.icone" aria-hidden="true" /> {{ d.tipoInfo.nome }}</p>
         <h3>{{ d.titulo }}</h3>
@@ -78,12 +77,12 @@ const desafios = computed(() => zona.value.desafios.map((id, i) => {
 .desafio { position: relative; padding: 24px 22px 20px; display: flex; flex-direction: column; gap: 6px; transform: rotate(-.35deg); transition: transform var(--dur-media) var(--ease-saida), box-shadow var(--dur-media); }
 .desafio:nth-child(even) { transform: rotate(.4deg); }
 .desafio:hover { transform: translateY(-3px) rotate(0); box-shadow: var(--sombra-papel-alta); }
-.selo-feito { position: absolute; top: 18px; right: 18px; padding: 3px 10px; border: 2.5px double var(--bom-papel); border-radius: 4px; color: var(--bom-papel); font: 600 .78rem var(--mono); letter-spacing: .14em; text-transform: uppercase; transform: rotate(8deg); opacity: .8; }
+.selo-feito { position: absolute; top: 18px; right: 18px; padding: 2px 10px; border: 1.5px solid var(--bom-papel); border-radius: var(--raio); color: var(--bom-papel); font: 600 var(--t-rotulo) var(--cond); }
 .desafio.indisponivel { opacity: .6; }
 .passo { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .9rem; color: #4D5A47; }
 .desafio h3 { font-size: 1.6rem; }
 .texto { font-size: 1.05rem; }
-.categoria { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6E7468; }
+.categoria { font-size: var(--t-rotulo); font-weight: 600; color: #5E6458; }
 .rodape-desafio { margin-top: auto; padding-top: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px dashed rgba(35, 50, 31, .3); }
 .pontos { font-variant-numeric: tabular-nums; }
 .pontos strong { font-size: 1.4rem; }

@@ -36,7 +36,7 @@ function recomecar() {
         Posto de Vigia · Gamificação e Narrativas Interativas, Licenciatura em Tecnologias e Desenvolvimento Web.
         Conteúdo pedagógico: confirma sempre as regras em vigor no
         <a href="https://www.icnf.pt" rel="noopener" target="_blank">ICNF</a> e o perigo de incêndio no
-        <a href="https://www.ipma.pt" rel="noopener" target="_blank">IPMA</a>. Emergência: 112.
+        <a href="https://www.ipma.pt" rel="noopener" target="_blank">IPMA</a>. Emergência: 112. Incêndios florestais: 117.
       </p>
       <button type="button" class="botao secundario pequeno" @click="confirmar.showModal()">
         <RotateCcw aria-hidden="true" /> Recomeçar
