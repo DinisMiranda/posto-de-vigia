@@ -6,7 +6,7 @@
   "description": "Portal web de sensibilização para incêndios florestais no Parque Natural da Serra da Estrela.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "rm -rf dist && vite build && cp -R pagina/. dist/",
     "preview": "vite preview",
     "test": "vitest run"
   },

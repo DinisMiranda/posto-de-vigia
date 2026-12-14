@@ -7,11 +7,15 @@
   <meta name="description" content="Posto de Vigia é um jogo de browser sobre as causas humanas dos incêndios rurais no Parque Natural da Serra da Estrela. Cinco zonas, desafios curtos e uma encosta para gerir.">
   <meta name="theme-color" content="#2E2119">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://dinismiranda.github.io/posto-de-vigia/projeto/">
+  <meta property="og:url" content="https://dinismiranda.github.io/posto-de-vigia/">
   <meta property="og:title" content="Posto de Vigia">
   <meta property="og:description" content="Cinco zonas do parque, cinco formas de começar um incêndio. Aprende a reconhecê-las a tempo.">
-  <meta property="og:image" content="https://dinismiranda.github.io/posto-de-vigia/projeto/abertura.jpg">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta property="og:image" content="https://dinismiranda.github.io/posto-de-vigia/abertura.jpg">
+  <link rel="icon" href="app/favicon.svg" type="image/svg+xml">
+  <script>
+    // O jogo passou da raiz para /app/: os links antigos (#/zona/...) seguem para lá
+    if (location.hash.startsWith('#/')) location.replace('app/' + location.hash);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Zilla+Slab:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
@@ -326,7 +330,7 @@
       <a href="#video">Vídeo</a>
       <a href="#ligacoes">Documentação</a>
     </nav>
-    <a class="botao primario" href="https://dinismiranda.github.io/posto-de-vigia/">Jogar</a>
+    <a class="botao primario" href="https://dinismiranda.github.io/posto-de-vigia/app/">Jogar</a>
   </header>
 
   <main id="conteudo">
@@ -339,7 +343,7 @@
           <p class="registo"><strong>Registo do vigia, 23h15</strong>Coluna de fumo a noroeste, junto ao parque de merendas. Uma fogueira mal apagada. Alerta dado ao 112.</p>
           <p class="lema">Cinco zonas do parque, cinco formas de começar um incêndio. Aprende a reconhecê-las a tempo.</p>
           <div class="acoes">
-            <a class="botao primario" href="https://dinismiranda.github.io/posto-de-vigia/">
+            <a class="botao primario" href="https://dinismiranda.github.io/posto-de-vigia/app/">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5L8 5.5Z"/></svg>
               Jogar no browser
             </a>
@@ -482,7 +486,7 @@
         <h2 id="ligacoes-titulo">Experimenta e lê mais</h2>
         <ul class="ligacoes">
           <li>
-            <a href="https://dinismiranda.github.io/posto-de-vigia/">
+            <a href="https://dinismiranda.github.io/posto-de-vigia/app/">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l12.5-7.5L7 4.5Z"/></svg>
               <strong>Protótipo funcional</strong>
               <span>Joga no browser, sem instalar nada.</span>

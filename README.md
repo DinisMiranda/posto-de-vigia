@@ -2,7 +2,8 @@
 
 Portal web de sensibilização para os incêndios florestais, centrado no Parque Natural da Serra da Estrela. Projeto da UC de Gamificação e Narrativas Interativas (Licenciatura em Tecnologias e Desenvolvimento Web), Tema 2: Gestão Florestal e Incêndios.
 
-**Site:** https://dinismiranda.github.io/posto-de-vigia/
+**Página do projeto:** https://dinismiranda.github.io/posto-de-vigia/
+**Jogar:** https://dinismiranda.github.io/posto-de-vigia/app/
 
 ## Conceito
 
@@ -38,19 +39,20 @@ Precisa de Node.js 20.19 ou mais recente.
 git clone https://github.com/DinisMiranda/posto-de-vigia.git
 cd posto-de-vigia
 npm install
-npm run dev      # servidor local em http://localhost:5173/posto-de-vigia/
+npm run dev      # jogo em http://localhost:5173/posto-de-vigia/app/
 npm test         # testes da store e da simulação da encosta
-npm run build    # versão de produção na pasta dist/
-npm run preview  # serve a pasta dist/ localmente
+npm run build    # jogo em dist/app/ e página do projeto em dist/
+npm run preview  # serve o jogo de dist/app/ localmente
 ```
 
-O site é publicado no GitHub Pages pelo workflow `.github/workflows/deploy.yml` sempre que há um push para `main` (em *Settings → Pages*, a origem tem de ser "GitHub Actions"). O endereço base está em `vite.config.js` (`base: '/posto-de-vigia/'`).
+O site é publicado no GitHub Pages pelo workflow `.github/workflows/deploy.yml` sempre que há um push para `main` (em *Settings → Pages*, a origem tem de ser "GitHub Actions"). `npm run build` gera o jogo em `dist/app/` (o endereço base está em `vite.config.js`: `base: '/posto-de-vigia/app/'`) e copia a página do projeto, da pasta `pagina/`, para a raiz de `dist/`. Os links antigos do jogo (`/posto-de-vigia/#/...`) são reencaminhados para `/app/`.
 
 O progresso fica guardado no navegador (`localStorage`); o botão "Recomeçar", no rodapé, apaga-o.
 
 ## Estrutura
 
 ```
+pagina/           página do projeto (raiz do GitHub Pages), com as capturas e o GDD
 src/
   cena/            cena de abertura (canvas) e respetivo CSS
   components/      painel do vigia, mapa, desafios, insígnias, avisos
