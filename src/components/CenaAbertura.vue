@@ -52,7 +52,7 @@ function saltar() {
 </script>
 
 <template>
-  <a class="saltar" href="#/" @click.prevent="saltar">Saltar<span class="resto"> para o mapa</span></a>
+  <a class="saltar" href="#/" @click.prevent="saltar">Saltar<span class="resto">&nbsp;para o mapa</span></a>
 
   <button ref="indicador" type="button" class="indicador-scroll" aria-label="Descer na história" @click="descer">
     <svg class="anel" viewBox="0 0 40 40" aria-hidden="true">
