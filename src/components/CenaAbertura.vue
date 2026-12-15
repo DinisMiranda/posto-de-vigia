@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref } from 'vue';
-import { ChevronsDown } from 'lucide-vue-next';
+import { ChevronDown } from 'lucide-vue-next';
 import { iniciarCena } from '../cena/cena.js';
 import '../cena/intro.css';
 
@@ -11,6 +11,7 @@ const humidade = ref(null);
 const titulo = ref(null);
 const hud = ref(null);
 const diario = ref(null);
+const indicador = ref(null);
 let parar = null;
 
 const entradas = [
@@ -30,9 +31,17 @@ onMounted(() => {
     hud: hud.value,
     entradas: [...diario.value.children],
     aoEntrar: dentro => document.body.classList.toggle('na-cabine', dentro),
+    // o anel à volta da seta enche-se com o scroll
+    aoProgredir: p => indicador.value?.style.setProperty('--progresso', p.toFixed(4)),
   });
 });
 onBeforeUnmount(() => parar?.());
+
+// um toque na seta desce mais um bocado da história
+function descer() {
+  const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollBy({ top: innerHeight * 0.9, behavior: reduzir ? 'auto' : 'smooth' });
+}
 
 // o router usa o hash para as rotas, por isso o salto para o posto é feito à mão
 function saltar() {
@@ -43,7 +52,15 @@ function saltar() {
 </script>
 
 <template>
-  <a class="saltar" href="#/" @click.prevent="saltar">Saltar para o mapa</a>
+  <a class="saltar" href="#/" @click.prevent="saltar">Saltar<span class="resto"> para o mapa</span></a>
+
+  <button ref="indicador" type="button" class="indicador-scroll" aria-label="Descer na história" @click="descer">
+    <svg class="anel" viewBox="0 0 56 56" aria-hidden="true">
+      <circle class="trilho" cx="28" cy="28" r="25" />
+      <circle class="enchido" cx="28" cy="28" r="25" pathLength="1" />
+    </svg>
+    <ChevronDown class="seta" aria-hidden="true" />
+  </button>
 
   <section id="historia" ref="historia" aria-label="Introdução: um dia no posto de vigia">
     <div class="palco">
@@ -59,8 +76,6 @@ function saltar() {
 
       <div class="titulo" ref="titulo">
         <h1>Posto de Vigia</h1>
-        <p>Cinco zonas do parque, cinco formas de começar um incêndio. Aprende a reconhecê-las a tempo.</p>
-        <p class="deixa"><ChevronsDown aria-hidden="true" /> Desce para começar o turno</p>
       </div>
 
       <ol class="diario" ref="diario" aria-label="Diário do vigia">

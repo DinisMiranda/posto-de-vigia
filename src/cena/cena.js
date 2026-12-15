@@ -7,7 +7,7 @@
    A torre, a colina, as árvores do primeiro plano e as nuvens são desenhadas
    à mão com curvas de Bézier; só as copas lá ao longe são geradas. Tudo o que
    é atmosférico (fumo, névoa, luz) usa gradientes de bordas suaves. */
-export function iniciarCena({ canvas, historia, relogio, humidade, titulo, hud, entradas, aoEntrar }) {
+export function iniciarCena({ canvas, historia, relogio, humidade, titulo, hud, entradas, aoEntrar, aoProgredir }) {
   const ctx = canvas.getContext('2d');
   const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -915,7 +915,7 @@ export function iniciarCena({ canvas, historia, relogio, humidade, titulo, hud, 
   }
 
   // ---------- ciclo ----------
-  let alvo = 0, atual = 0, ultimo = performance.now(), visivel = true, pedido = 0, dentro = false;
+  let alvo = 0, atual = 0, ultimo = performance.now(), visivel = true, pedido = 0, dentro = false, ultimoProgresso = -1;
   function progresso() {
     const r = historia.getBoundingClientRect();
     return clamp(-r.top / (r.height - innerHeight), 0, 1);
@@ -924,6 +924,7 @@ export function iniciarCena({ canvas, historia, relogio, humidade, titulo, hud, 
     const dt = clamp((t - ultimo) / 16.67, 0, 4); ultimo = t;
     alvo = progresso();
     if ((alvo > 0.96) !== dentro) { dentro = alvo > 0.96; aoEntrar?.(dentro); }
+    if (alvo !== ultimoProgresso) { ultimoProgresso = alvo; aoProgredir?.(alvo); }
     atual = reduzir ? alvo : lerp(atual, alvo, 1 - Math.pow(0.86, dt));
     if (Math.abs(atual - alvo) < 0.0004) atual = alvo;
     if (visivel) { desenhar(atual, t, dt); atualizarTextos(atual); }
