@@ -55,9 +55,9 @@ function saltar() {
   <a class="saltar" href="#/" @click.prevent="saltar">Saltar<span class="resto"> para o mapa</span></a>
 
   <button ref="indicador" type="button" class="indicador-scroll" aria-label="Descer na história" @click="descer">
-    <svg class="anel" viewBox="0 0 56 56" aria-hidden="true">
-      <circle class="trilho" cx="28" cy="28" r="25" />
-      <circle class="enchido" cx="28" cy="28" r="25" pathLength="1" />
+    <svg class="anel" viewBox="0 0 40 40" aria-hidden="true">
+      <circle class="trilho" cx="20" cy="20" r="18.5" />
+      <circle class="enchido" cx="20" cy="20" r="18.5" pathLength="1" />
     </svg>
     <ChevronDown class="seta" aria-hidden="true" />
   </button>
