@@ -1,8 +1,13 @@
 <script setup>
-/* Carta do parque: relevo em curvas de nível, ribeiro, estrada, trilho e as cinco zonas. */
-import { computed } from 'vue';
-import { contours } from 'd3-contour';
-import { Check, Lock, UtensilsCrossed, Tent, Footprints, Car, Trees } from 'lucide-vue-next';
+/* Mapa do parque em cartão recortado. A paisagem imprime-se num canvas (desenho/parque.js); por cima
+   ficam as cinco zonas, cada uma um botão com o seu desenho e a sua tabuleta. Zona fechada: prova a
+   uma só tinta. Aberta: todas as tintas. O estado lê-se também no selo da tabuleta. */
+import { computed, onBeforeUnmount, ref } from 'vue';
+import Recorte from '../desenho/Recorte.vue';
+import TelaImpressa from '../desenho/TelaImpressa.vue';
+import { pintarParque, esticar, POSTO, ENCOSTA, W, H, H_ALTO } from '../desenho/parque.js';
+import { MARCO, SELOS, ANEL, ATENCAO, chao } from '../desenho/marcos.js';
+import { mistura } from '../desenho/tintas.js';
 import { ZONAS, classeDe } from '../logica/regras.js';
 
 const props = defineProps({
@@ -16,59 +21,33 @@ const props = defineProps({
 });
 const emit = defineEmits(['escolher']);
 
-const W = 1000, H = 680;
-const ICONES = { merendas: UtensilsCrossed, campismo: Tent, trilho: Footprints, estrada: Car, floresta: Trees };
-const POSTO = { x: 470, y: 150 };
+// num ecrã estreito o papel é mais alto; as zonas ficam onde regras.js diz, só com mais espaço entre elas
+const estreito = typeof matchMedia !== 'undefined' ? matchMedia('(max-width: 640px)') : null;
+const alto = ref(!!estreito?.matches);
+const mudar = e => { alto.value = e.matches; };
+estreito?.addEventListener('change', mudar);
+onBeforeUnmount(() => estreito?.removeEventListener('change', mudar));
 
-// ---------- relevo ----------
-const N = 100, M = 68;
-const ribeiro = y => 330 + 60 * Math.sin(y / 140) + y * 0.08;
-function altura(x, y) {
-  let h = 520 - y * 0.42;
-  h += 120 * Math.exp(-(((x - POSTO.x) / 150) ** 2 + ((y - POSTO.y) / 120) ** 2));
-  h += 95 * Math.exp(-(((x - 800) / 170) ** 2 + ((y - 170) / 150) ** 2));
-  h += 60 * Math.exp(-(((x - 140) / 140) ** 2 + ((y - 420) / 150) ** 2));
-  h -= 70 * Math.exp(-(((x - ribeiro(y)) / 60) ** 2));
-  h += 10 * Math.sin(x / 47 + y / 83) + 7 * Math.sin(x / 23 - y / 37);
-  return h;
+const em = (v, total) => `${(v / total * 100).toFixed(2)}%`;
+const lugar = ({ x, y }) => ({ left: em(x, W), top: alto.value ? em(esticar(y), H_ALTO) : em(y, H) });
+const pintar = (x, w, h) => pintarParque(x, w, h, { alto: alto.value, mosaico: props.mosaico, risco: props.camada === 'risco' });
+
+// a clareira onde cada zona assenta: terra clara, terra por abrir ou a cor do perigo
+const feitas = new Map();
+function clareira(cor, borda) {
+  if (!feitas.has(cor)) feitas.set(cor, chao(cor, borda));
+  return feitas.get(cor);
 }
-const grelha = new Float64Array(N * M);
-for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) grelha[j * N + i] = altura(i * 10 + 5, j * 10 + 5);
-const anel = r => 'M' + r.map(([x, y]) => `${(x * 10).toFixed(1)},${(y * 10).toFixed(1)}`).join('L') + 'Z';
-const curvas = contours().size([N, M]).thresholds(d3Range(260, 700, 20))(grelha).map(c => ({
-  d: c.coordinates.map(poli => poli.map(anel).join('')).join(''),
-  mestra: c.value % 100 === 0,
-}));
-function d3Range(a, b, p) { const r = []; for (let v = a; v < b; v += p) r.push(v); return r; }
-
-// ---------- elementos fixos ----------
-const rio = (() => {
-  const pts = [];
-  for (let y = -10; y <= H + 10; y += 20) pts.push(`${ribeiro(y).toFixed(1)},${y}`);
-  return 'M' + pts.join('L');
-})();
-const estrada = 'M1010,640 C900,650 840,600 760,590 C660,578 650,470 600,430 C540,380 560,300 520,250 C500,222 490,200 470,178';
-const trilho = 'M300,300 C260,340 300,380 250,420 C210,452 160,470 180,520 C196,560 120,600 60,630';
-const caminhoFloresta = 'M760,200 C700,190 640,215 600,250 C580,270 580,300 600,330';
-
-// árvores pequenas espalhadas, como na simbologia das cartas militares
-const arvores = (() => {
-  const out = []; let s = 7;
-  const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  for (let k = 0; k < 260; k++) {
-    const x = r() * W, y = r() * H;
-    if (Math.abs(x - ribeiro(y)) < 26) continue;
-    if (ZONAS.some(z => Math.hypot(z.mapa.x - x, z.mapa.y - y) < 62)) continue;
-    if (Math.hypot(POSTO.x - x, POSTO.y - y) < 50) continue;
-    out.push({ x, y, t: x > 640 && y < 330 ? 'conifera' : r() < 0.5 ? 'folhosa' : 'conifera' });
-  }
-  return out;
-})();
-
 const zonas = computed(() => ZONAS.map(z => {
-  const estado = props.estados[z.id];
-  const risco = props.riscos[z.id];
-  return { ...z, estado, risco, classe: classeDe(risco) };
+  const estado = props.estados[z.id], risco = props.riscos[z.id], classe = classeDe(risco), fechada = estado === 'bloqueada';
+  return {
+    ...z, estado, risco, classe,
+    // no telemóvel o nome parte antes da última palavra
+    nome2: z.nome.replace(/ (?=.* )/g, '\u00A0'),
+    desenho: MARCO[z.id][fechada ? 'prova' : 'cor'],
+    chao: fechada ? clareira('#AEBB97', '#84987C') : clareira('#EAD6A0', '#B08D4C'),
+    perigo: clareira(classe.cor, mistura(classe.cor, '#122F37', 0.4)),
+  };
 }));
 
 function teclado(e, id) {
@@ -77,161 +56,131 @@ function teclado(e, id) {
 </script>
 
 <template>
-  <svg class="mapa" :viewBox="`0 0 ${W} ${H}`" role="group" aria-label="Carta do parque. Escolhe uma zona.">
-    <defs>
-      <pattern id="grao" width="6" height="6" patternUnits="userSpaceOnUse">
-        <circle cx="1" cy="1" r=".6" fill="#6B5B3E" opacity=".18" />
-        <circle cx="4" cy="4" r=".5" fill="#6B5B3E" opacity=".12" />
-      </pattern>
-      <radialGradient id="cantos" cx="50%" cy="50%" r="75%">
-        <stop offset=".6" stop-color="#6B4A20" stop-opacity="0" /><stop offset="1" stop-color="#6B4A20" stop-opacity=".28" />
-      </radialGradient>
-      <linearGradient id="dobra-v"><stop offset="0" stop-color="#5A3E1E" stop-opacity="0" /><stop offset="1" stop-color="#5A3E1E" stop-opacity=".16" /></linearGradient>
-      <linearGradient id="dobra-v2"><stop offset="0" stop-color="#fff" stop-opacity=".35" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
-      <linearGradient id="dobra-h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A3E1E" stop-opacity="0" /><stop offset="1" stop-color="#5A3E1E" stop-opacity=".14" /></linearGradient>
-      <linearGradient id="dobra-h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
-      <radialGradient id="mancha-risco">
-        <stop offset="0" stop-color="currentColor" stop-opacity=".55" />
-        <stop offset=".7" stop-color="currentColor" stop-opacity=".25" />
-        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
-      </radialGradient>
-    </defs>
+  <div class="mapa" :class="`camada-${camada}`" role="group" aria-label="Carta do parque. Escolhe uma zona.">
+    <div class="mundo">
+      <TelaImpressa class="paisagem" :pintar="pintar" :chave="`${alto}/${mosaico}/${camada}`" />
 
-    <rect class="fundo" :width="W" :height="H" />
-    <g class="quadricula">
-      <line v-for="i in 9" :key="'v' + i" :x1="i * 100" :x2="i * 100" y1="0" :y2="H" />
-      <line v-for="i in 6" :key="'h' + i" :y1="i * 100" :y2="i * 100" x1="0" :x2="W" />
-      <text v-for="i in 9" :key="'t' + i" :x="i * 100 + 4" y="14">{{ 52 + i }}</text>
-    </g>
-    <g class="curvas"><path v-for="(c, i) in curvas" :key="i" :d="c.d" :class="{ mestra: c.mestra }" /></g>
+      <p class="toponimo nome-posto" :style="lugar(POSTO)">Posto de vigia</p>
+      <p class="nome-rio">Ribeira da<br>Fervença</p>
+      <!-- Meia Encosta: a faixa de folhosas plantada em março. A placa fica por cima das árvores: por baixo tapavam-na os pinheiros da estrada -->
+      <p v-if="mosaico" class="toponimo nome-encosta" :style="lugar({ x: ENCOSTA.x + (alto ? -8 : 18), y: ENCOSTA.y - 46 })">Meia Encosta <span>folhosas</span></p>
 
-    <g class="arvores">
-      <template v-for="(a, i) in arvores" :key="i">
-        <path v-if="a.t === 'conifera'" :d="`M${a.x},${a.y - 6}l4,8h-8z`" />
-        <circle v-else :cx="a.x" :cy="a.y" r="3.4" />
-      </template>
-    </g>
-
-    <path class="rio" :d="rio" />
-    <text class="nome-rio" x="0" y="0" :transform="`translate(${ribeiro(560) + 16},560) rotate(-62)`">Ribeira da Fervença</text>
-    <path class="estrada-borda" :d="estrada" />
-    <path class="estrada" :d="estrada" />
-    <path class="trilho" :d="trilho" />
-    <path class="trilho" :d="caminhoFloresta" />
-
-    <!-- camada de risco -->
-    <g v-if="camada === 'risco'" class="manchas">
-      <circle v-for="z in zonas" :key="z.id" :cx="z.mapa.x" :cy="z.mapa.y" r="110" fill="url(#mancha-risco)" :style="{ color: z.classe.cor }" />
-    </g>
-
-    <!-- Meia Encosta: a faixa de folhosas plantada em março, a tracejado -->
-    <g v-if="mosaico" class="meia-encosta" transform="translate(48,-34)">
-      <path d="M672,478 C690,446 748,432 800,446 C838,458 846,500 812,520 C770,540 704,532 680,508 C672,498 668,488 672,478Z" />
-      <text x="758" y="484">Meia Encosta</text>
-      <text x="758" y="503" class="sub">folhosas</text>
-    </g>
-
-    <!-- posto de vigia -->
-    <g class="posto" :transform="`translate(${POSTO.x},${POSTO.y})`">
-      <path d="M-9,8 L-5,-10 H5 L9,8 Z" />
-      <rect x="-8" y="-20" width="16" height="10" />
-      <path d="M-11,-20 L0,-28 L11,-20 Z" />
-      <text y="26" text-anchor="middle">Posto de vigia</text>
-    </g>
-
-    <!-- zonas -->
-    <g
-      v-for="z in zonas" :key="z.id"
-      class="zona" :class="[z.estado, { selecionada: selecionada === z.id, sugerida: sugerida === z.id && z.estado === 'por-explorar' }]"
-      :transform="`translate(${z.mapa.x},${z.mapa.y})`"
-      role="button" tabindex="0"
-      :aria-label="`${z.nome}: ${z.estado === 'bloqueada' ? 'bloqueada' : z.estado === 'concluida' ? 'concluída' : 'por explorar'}. ${z.causa}.`"
-      :aria-pressed="selecionada === z.id"
-      @click="emit('escolher', z.id)" @keydown="teclado($event, z.id)"
-    >
-      <circle class="alvo" r="58" />
-      <circle v-if="sugerida === z.id && z.estado === 'por-explorar'" class="pulso" r="34" />
-      <!-- alfinete: sombra no papel e cabeça que se levanta ao passar por cima -->
-      <ellipse class="sombra-pino" cx="5" cy="9" rx="25" ry="22" />
-      <g class="cabeca">
-        <circle class="disco" r="26" />
-        <component :is="z.estado === 'concluida' ? Check : z.estado === 'bloqueada' ? Lock : ICONES[z.id]" class="icone" x="-13" y="-13" :size="26" :stroke-width="2.4" />
-      </g>
-      <text class="nome" y="48" text-anchor="middle">{{ z.nome }}</text>
-      <text v-if="camada === 'risco'" class="detalhe" y="66" text-anchor="middle">Risco {{ z.risco }}% · {{ z.classe.nome }}</text>
-    </g>
-
-    <rect class="grao" :width="W" :height="H" fill="url(#grao)" />
-    <!-- papel com uso: dobras em cruz e cantos mais escuros -->
-    <g class="uso" aria-hidden="true">
-      <rect :width="W" :height="H" fill="url(#cantos)" />
-      <rect :x="W / 2 - 14" y="0" width="14" :height="H" fill="url(#dobra-v)" />
-      <rect :x="W / 2" y="0" width="14" :height="H" fill="url(#dobra-v2)" />
-      <rect x="0" :y="H / 2 - 12" :width="W" height="12" fill="url(#dobra-h)" />
-      <rect x="0" :y="H / 2" :width="W" height="12" fill="url(#dobra-h2)" />
-    </g>
-    <rect :width="W" :height="H" fill="none" stroke="#23321F" stroke-width="2" />
-  </svg>
+      <div
+        v-for="z in zonas" :key="z.id"
+        class="zona" :class="[z.estado, { selecionada: selecionada === z.id, sugerida: sugerida === z.id && z.estado === 'por-explorar', funda: z.mapa.y > 560, encostada: z.mapa.x < 200 }]"
+        :style="lugar(z.mapa)"
+        role="button" tabindex="0"
+        :aria-label="`${z.nome}: ${z.estado === 'bloqueada' ? 'bloqueada' : z.estado === 'concluida' ? 'concluída' : 'por explorar'}. ${z.causa}.`"
+        :aria-pressed="selecionada === z.id"
+        @click="emit('escolher', z.id)" @keydown="teclado($event, z.id)"
+      >
+        <svg class="arte" viewBox="-124 -122 248 200" aria-hidden="true">
+          <ellipse class="alvo" cy="-14" rx="104" ry="80" />
+          <g v-if="camada === 'risco'" transform="translate(0,2) scale(1.12)"><Recorte :pecas="z.perigo" /></g>
+          <Recorte v-else :key="z.estado" :pecas="z.chao" />
+          <path v-if="selecionada === z.id" class="anel" :d="ANEL" />
+          <g class="desenho"><Recorte :key="z.estado" :pecas="z.desenho" /></g>
+          <g v-if="sugerida === z.id && z.estado === 'por-explorar'" class="atencao"><Recorte :pecas="ATENCAO" /></g>
+        </svg>
+        <span class="placa">
+          <svg class="selo" viewBox="0 0 28 28" aria-hidden="true"><Recorte :key="z.estado" :pecas="SELOS[z.estado]" /></svg>
+          <span class="nome">{{ z.nome2 }}</span>
+          <span v-if="camada === 'risco'" class="detalhe"><i :style="{ background: z.classe.cor }"></i><span class="extra">Risco </span><b>{{ z.risco }}%</b><span class="extra"> · {{ z.classe.nome }}</span></span>
+        </span>
+      </div>
+    </div>
+  </div>
 </template>
 
 <style scoped>
-.mapa { display: block; width: 100%; height: auto; user-select: none; }
-.meia-encosta path { fill: rgba(45, 106, 39, .1); stroke: #2D6A27; stroke-width: 2.5; stroke-dasharray: 9 6; }
-.meia-encosta text { font-family: var(--serif); font-style: italic; font-size: 16px; fill: #23321F; text-anchor: middle; }
-.meia-encosta .sub { font-size: 14px; fill: #2D6A27; }
-.fundo { fill: #E6E2CB; }
-.uso { pointer-events: none; mix-blend-mode: multiply; }
-.sombra-pino { fill: rgba(40, 28, 10, .22); transition: transform var(--dur-media) var(--ease-saida), opacity var(--dur-media); }
-.cabeca { transition: transform var(--dur-media) var(--ease-mola); }
-.zona:hover .cabeca, .zona:focus-visible .cabeca { transform: translateY(-4px); }
-.zona:hover .sombra-pino, .zona:focus-visible .sombra-pino { transform: translate(3px, 4px) scale(1.08); opacity: .8; }
-.quadricula line { stroke: var(--tinta); stroke-width: .8; opacity: .13; }
-.quadricula text { font: 500 14px var(--cond); fill: var(--tinta); opacity: .5; }
-.curvas path { fill: none; stroke: #9C7A55; stroke-width: .7; opacity: .5; }
-.curvas .mestra { stroke-width: 1.4; opacity: .65; }
-.arvores path { fill: #5E7F4F; opacity: .55; }
-.arvores circle { fill: #7FA650; opacity: .45; }
-.rio { fill: none; stroke: #3F7FA6; stroke-width: 3; stroke-linecap: round; }
-.nome-rio { font: italic 500 14px var(--serif); fill: #2A6488; paint-order: stroke; stroke: var(--carta); stroke-width: 3; }
-.estrada-borda { fill: none; stroke: #23321F; stroke-width: 9; stroke-linecap: round; }
-.estrada { fill: none; stroke: #E7B85C; stroke-width: 6; stroke-linecap: round; }
-.trilho { fill: none; stroke: #8A3B1E; stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: round; }
-.posto path, .posto rect { fill: var(--brasa); stroke: var(--tinta); stroke-width: 1.5; }
-.posto text { font: 600 13px var(--cond); fill: var(--tinta); paint-order: stroke; stroke: var(--carta); stroke-width: 3.5; stroke-linejoin: round; }
-.grao { pointer-events: none; mix-blend-mode: multiply; }
+.mapa { position: relative; isolation: isolate; aspect-ratio: 1000 / 680; overflow: hidden; background: #C2B968; user-select: none; container: mapa / inline-size; }
+.mapa::after { content: ""; position: absolute; inset: 0; z-index: 8; pointer-events: none; background: var(--grao-tinta, none) 0 0 / 384px; }
+.mundo { position: absolute; inset: 0; }
+.paisagem { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.zona { cursor: pointer; outline: none; }
-.zona .alvo { fill: transparent; }
-.zona .disco { fill: #FFFDF5; stroke: var(--tinta); stroke-width: 2.5; transition: r .2s; }
-.zona .icone { color: var(--tinta); }
-.zona .nome { font: 700 18px var(--serif); fill: var(--tinta); paint-order: stroke; stroke: var(--carta); stroke-width: 4.5; stroke-linejoin: round; }
-.zona .detalhe { font: 600 13px var(--cond); fill: #33412F; paint-order: stroke; stroke: var(--carta); stroke-width: 4; stroke-linejoin: round; }
-.zona.por-explorar .disco { stroke: #C77D12; stroke-width: 4; }
-.zona.por-explorar .icone { color: #8A5208; }
-.zona.concluida .disco { fill: #2F6B3A; stroke: #1E4A26; }
-.zona.concluida .icone { color: #fff; }
+/* nomes de sítios: tabuletas de madeira pequenas, sem relevo, porque não se carregam */
+.toponimo { position: absolute; padding: 3px 11px 4px; background: var(--madeira); clip-path: var(--corte-c); color: var(--creme); font-weight: 600; font-size: 1rem; line-height: 1.15; white-space: nowrap; pointer-events: none; }
+.nome-posto { transform: translate(38px, 10%); }
+.nome-encosta { z-index: 1; transform: translate(-50%, calc(-100% - 4px)); text-align: center; }
+.nome-encosta span { font-weight: 500; }
+.nome-rio { position: absolute; left: 38.6%; top: 86.2%; font-weight: 700; font-size: 1rem; line-height: 1.12; pointer-events: none; }
+
+/* ---------- zonas ---------- */
+.zona { position: absolute; width: 21.4%; aspect-ratio: 248 / 200; transform: translate(-50%, -61%); cursor: pointer; outline: none; pointer-events: none; }
+.arte { display: block; width: 100%; height: 100%; overflow: visible; }
+.alvo { fill: transparent; pointer-events: all; }
+.placa { pointer-events: auto; }
+.zona:hover, .zona:focus-visible { z-index: 3; }
+.zona.selecionada { z-index: 2; }
 .zona.bloqueada { cursor: not-allowed; }
-.zona.bloqueada .disco { fill: #CFCFC4; stroke: #8C8C80; }
-.zona.bloqueada .icone { color: #6E6E64; }
-.zona.bloqueada .nome { fill: #5F665B; }
-.zona:hover .disco, .zona:focus-visible .disco { r: 30; }
-.zona:focus-visible .alvo { stroke: var(--brasa); stroke-width: 3; stroke-dasharray: 6 5; }
-.zona.selecionada .alvo { stroke: var(--brasa); stroke-width: 3.5; fill: rgba(217, 72, 28, .06); }
-.pulso { fill: none; stroke: #C0572B; stroke-width: 3; stroke-dasharray: 7 6; transform-box: fill-box; transform-origin: center; animation: rodar 9s linear infinite; }
-@keyframes rodar { to { transform: rotate(360deg); } }
+.anel { fill: var(--tinta); fill-rule: evenodd; }
+.desenho { transition: transform var(--dur-media) var(--ease-saida); }
+.zona:not(.bloqueada):hover .desenho { transform: translateY(-5px); }
+.zona:active .desenho { transform: none; transition-duration: .06s; }
+.encostada .atencao { transform: scaleX(-1); }
 
-/* em ecrãs estreitos a carta encolhe: marcadores e nomes maiores para se poderem tocar */
+/* a tabuleta com o nome */
+.placa {
+  --cor-placa: var(--folha); --lado-placa: rgba(18, 47, 55, .45);
+  --chanfro-placa: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+  position: absolute; isolation: isolate; left: 50%; top: 84%; transform: translateX(-50%);
+  display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 8px;
+  padding: 5px 15px 6px 11px; color: var(--tinta);
+  white-space: nowrap; transition: transform var(--dur-media) var(--ease-saida);
+}
+.placa::before, .placa::after { content: ""; position: absolute; inset: 0; clip-path: var(--chanfro-placa); }
+.placa::after { z-index: -1; background: var(--cor-placa); }
+.placa::before { z-index: -2; background: var(--lado-placa); transform: translate(2px, 4px); }
+.nome { font-weight: 800; font-size: 1.0625rem; line-height: 1.2; }
+.selo { width: 22px; height: 22px; overflow: visible; }
+.por-explorar .placa { --cor-placa: var(--giesta); }
+.bloqueada .placa { --cor-placa: #C9D0AE; --lado-placa: rgba(18, 47, 55, .22); }
+.bloqueada .nome { font-weight: 700; color: #3E4D46; }
+.zona:hover .placa { transform: translate(-50%, 3px); }
+.selecionada .placa { --lado-placa: rgba(18, 47, 55, .9); }
+.camada-risco .placa { --cor-placa: var(--folha); display: block; padding: 4px 15px 6px; text-align: center; }
+.camada-risco .nome { color: var(--tinta); font-size: 1rem; }
+.camada-risco .selo { display: none; }
+.camada-risco .funda .placa { top: 74%; }
+.detalhe { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 600; line-height: 1.25; white-space: pre; }
+.detalhe b { font-weight: 800; }
+.detalhe i { width: 17px; height: 17px; margin-right: 8px; clip-path: var(--corte-b); }
+.zona:focus-visible .placa { outline: 3px solid var(--tinta); outline-offset: 3px; box-shadow: 0 0 0 3px var(--folha-L), 0 0 0 9px var(--folha-L); }
+
+@media (max-width: 1100px) and (min-width: 641px) {
+  .nome { font-size: 1rem; }
+  .placa { padding: 4px 12px 5px 9px; }
+}
+/* mapa estreito ao lado da ficha ou num tablet: o risco cabe numa linha só, sem sair do papel */
+@media (min-width: 641px) {
+  @container mapa (max-width: 860px) {
+    .camada-risco .placa { display: grid; grid-template-columns: auto auto; column-gap: 9px; padding: 4px 12px 6px; }
+    .camada-risco .detalhe { grid-column: auto; }
+    .camada-risco .detalhe .extra { display: none; }
+    .camada-risco .detalhe i { width: 16px; height: 16px; margin-right: 6px; }
+    /* com o mapa estreito, à direita da torre já estão as árvores da floresta de produção */
+    .nome-posto { transform: translate(calc(-100% - 24px), -112%); }
+  }
+}
+/* telemóvel: aproxima-se das zonas, os desenhos crescem e os nomes partem em duas linhas */
 @media (max-width: 640px) {
-  .zona .disco { r: 44; }
-  .zona:hover .disco, .zona:focus-visible .disco { r: 46; }
-  .zona .icone { transform: scale(1.6); }
-  .zona .nome { font-size: 30px; stroke-width: 7; transform: translateY(20px); }
-  .zona .detalhe { display: none; }
-  .meia-encosta text { font-size: 28px; }
-  .meia-encosta .sub { display: none; }
-  .zona .alvo { r: 70; }
-  .pulso { r: 54; }
-  .posto text, .nome-rio, .quadricula text { display: none; }
-  .arvores { opacity: .6; }
+  .mapa { aspect-ratio: 830 / 990; }
+  .mundo { inset: 0 auto auto -7.47%; width: 120.48%; aspect-ratio: 1; }
+  .zona { width: 30%; }
+  .placa, .camada-risco .placa { top: 87%; display: block; padding: 4px 9px 5px; text-align: center; white-space: normal; width: min-content; }
+  .camada-risco .funda .placa { top: 77%; }
+  .nome, .camada-risco .nome { display: block; font-size: var(--t-nota); line-height: 1.12; }
+  .selo { position: absolute; left: -15px; top: -13px; width: 24px; height: 24px; }
+  /* junto à margem do mapa, o selo passa para o outro lado para não ficar cortado */
+  .encostada .selo { left: auto; right: -13px; }
+  .toponimo, .nome-rio { font-size: var(--t-nota); }
+  .toponimo { padding: 2px 8px 3px; }
+  .nome-posto { transform: translate(calc(-100% - 22px), -112%); }
+  .nome-rio { left: 39.6%; top: 77%; }
+  .nome-encosta { width: min-content; white-space: normal; }
+  .nome-encosta span { display: none; }
+  .detalhe { margin-top: 1px; }
+  .detalhe .extra { display: none; }
+  .detalhe i { width: 15px; height: 15px; margin-right: 6px; }
 }
 </style>

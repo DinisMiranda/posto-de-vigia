@@ -1,11 +1,14 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { Siren, ArrowRight, Lock, CheckCircle2, CircleDashed, Telescope, Flag, IdCard, BookOpen } from 'lucide-vue-next';
+import { Siren, ArrowRight, Telescope, Flag, IdCard, BookOpen } from 'lucide-vue-next';
 import { useVigiaStore } from '../stores/vigia.js';
 import { useEpocaStore } from '../stores/epoca.js';
 import { ZONAS, zonaPorId, DESAFIOS, pontosMaximos } from '../logica/regras.js';
 import MapaParque from '../components/MapaParque.vue';
+import NumeroFixo from '../components/NumeroFixo.vue';
+import Recorte from '../desenho/Recorte.vue';
+import { SELOS, AMOSTRA_ESTRADA, AMOSTRA_TRILHO } from '../desenho/marcos.js';
 
 const s = useVigiaStore();
 const epoca = useEpocaStore();
@@ -55,33 +58,31 @@ function entrar() {
           >{{ z.nome }}</button>
         </div>
         <ul class="legenda">
-          <li><span class="amostra concluida"></span>Concluída</li>
-          <li><span class="amostra por-explorar"></span>Por explorar</li>
-          <li><span class="amostra bloqueada"></span>Bloqueada</li>
-          <li><span class="amostra estrada"></span>Estrada do parque</li>
-          <li><span class="amostra trilho"></span>Trilho pedestre</li>
+          <li><svg viewBox="0 0 28 28" aria-hidden="true"><Recorte :pecas="SELOS.concluida" /></svg>Concluída</li>
+          <li><svg viewBox="0 0 28 28" aria-hidden="true"><Recorte :pecas="SELOS['por-explorar']" /></svg>Por explorar</li>
+          <li><svg viewBox="0 0 28 28" aria-hidden="true"><Recorte :pecas="SELOS.bloqueada" /></svg>Bloqueada</li>
+          <li><svg class="largo" viewBox="0 0 46 22" aria-hidden="true"><Recorte :pecas="AMOSTRA_ESTRADA" /></svg>Estrada do parque</li>
+          <li><svg class="largo" viewBox="0 0 46 22" aria-hidden="true"><Recorte :pecas="AMOSTRA_TRILHO" /></svg>Trilho pedestre</li>
         </ul>
       </div>
     </section>
 
     <aside class="caderno" aria-live="polite">
-      <div v-if="s.sugestao" class="alerta">
+      <div v-if="s.sugestao" class="alerta papel">
         <p class="etiqueta"><Siren aria-hidden="true" /> Alerta do posto</p>
         <p class="alerta-texto">{{ s.sugestao.alerta }}</p>
         <button v-if="s.sugestao.id !== selecionada" type="button" class="ligacao" @click="escolhida = s.sugestao.id">
           Ver {{ s.sugestao.comArtigo }} <ArrowRight aria-hidden="true" />
         </button>
       </div>
-      <div v-else-if="s.eGuardiao" class="alerta concluido">
+      <div v-else-if="s.eGuardiao" class="alerta papel concluido">
         <p class="etiqueta"><Flag aria-hidden="true" /> Todas as zonas concluídas</p>
         <p class="alerta-texto">Chegou o desafio final: descobrir a causa de cinco incêndios.</p>
       </div>
 
       <article class="ficha papel">
         <p class="estado" :class="estado">
-          <CheckCircle2 v-if="estado === 'concluida'" aria-hidden="true" />
-          <Lock v-else-if="estado === 'bloqueada'" aria-hidden="true" />
-          <CircleDashed v-else aria-hidden="true" />
+          <svg viewBox="0 0 28 28" aria-hidden="true"><Recorte :key="estado" :pecas="SELOS[estado]" /></svg>
           {{ estado === 'concluida' ? 'Concluída' : estado === 'bloqueada' ? 'Bloqueada' : 'Por explorar' }}
         </p>
         <h3>{{ zona.nome }}</h3>
@@ -89,90 +90,102 @@ function entrar() {
         <p class="resumo">{{ zona.resumo }}</p>
 
         <ul class="lista-desafios">
-          <li v-for="d in desafios" :key="d.id">
+          <li v-for="d in desafios" :key="d.id" class="fio">
             <span>{{ d.titulo }}</span>
-            <span v-if="d.resultado" class="pts">{{ d.resultado.pontos }}/{{ d.max }}</span>
+            <NumeroFixo v-if="d.resultado" class="pts" :valor="`${d.resultado.pontos}/${d.max}`" />
             <span v-else class="pts muted">por fazer</span>
           </li>
         </ul>
 
         <p v-if="estado === 'bloqueada'" class="aviso-bloqueio">{{ porqueBloqueada }}</p>
         <div class="acoes">
-          <button type="button" class="botao primario" :disabled="estado === 'bloqueada'" @click="entrar">
+          <button type="button" class="botao primario seta" :disabled="estado === 'bloqueada'" @click="entrar">
             {{ estado === 'concluida' ? 'Repetir a zona' : s.quizInicial === null ? 'Começar o turno' : 'Entrar na zona' }}
-            <ArrowRight aria-hidden="true" />
           </button>
-          <RouterLink v-if="estado === 'concluida' || s.eGuardiao" class="botao no-papel" :to="{ name: 'observatorio', params: { id: zona.id } }">
+          <RouterLink v-if="estado === 'concluida' || s.eGuardiao" class="botao" :to="{ name: 'observatorio', params: { id: zona.id } }">
             <Telescope aria-hidden="true" /> Observatório
           </RouterLink>
         </div>
       </article>
 
       <nav class="atalhos" aria-label="Outras áreas do posto">
-        <RouterLink class="botao secundario" :to="{ name: 'observatorio' }"><Telescope aria-hidden="true" /> Observatório</RouterLink>
-        <RouterLink class="botao secundario" :to="{ name: 'diario' }"><BookOpen aria-hidden="true" /> Diário da Época</RouterLink>
+        <RouterLink class="botao" :to="{ name: 'observatorio' }"><Telescope aria-hidden="true" /> Observatório</RouterLink>
+        <RouterLink class="botao" :to="{ name: 'diario' }"><BookOpen aria-hidden="true" /> Diário da Época</RouterLink>
         <RouterLink v-if="s.eGuardiao" class="botao primario" :to="{ name: 'desafio-final' }"><Flag aria-hidden="true" /> Desafio final</RouterLink>
-        <RouterLink v-if="s.zonasConcluidas > 0" class="botao secundario" :to="{ name: 'cartao' }"><IdCard aria-hidden="true" /> Cartão “O que fazer”</RouterLink>
+        <RouterLink v-if="s.zonasConcluidas > 0" class="botao" :to="{ name: 'cartao' }"><IdCard aria-hidden="true" /> Cartão “O que fazer”</RouterLink>
       </nav>
     </aside>
   </div>
 </template>
 
 <style scoped>
-.vista-mapa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 28px; align-items: start; }
-.carta { position: relative; padding: 18px 18px 14px; transform: rotate(-.25deg); }
-.carta-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
-.carta-nome { font-family: var(--serif); font-style: italic; font-size: 1.1rem; }
-.vistas { display: inline-flex; border: 1.5px solid var(--tinta); border-radius: var(--raio); overflow: hidden; }
-.vista { min-height: 40px; padding: 0 16px; border: 0; background: transparent; cursor: pointer; color: var(--tinta); font-weight: 600; }
-.vista + .vista { border-left: 1.5px solid var(--tinta); }
-.vista:hover { background: rgba(35, 50, 31, .08); }
-.vista.ativa { background: var(--tinta); color: var(--carta); }
-.vista:focus-visible { outline-offset: -4px; outline-color: var(--brasa); }
+.vista-mapa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 372px); gap: 32px; align-items: start; }
+
+/* o cartaz do mapa, com a margem branca que a impressão deixa */
+.carta { padding: 16px 20px 17px; --cai: 7px; }
+.carta-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px 20px; margin-bottom: 14px; flex-wrap: wrap; }
+.carta-nome { font-weight: 800; font-size: 1.375rem; line-height: 1.15; text-wrap: balance; }
+.legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 0; margin: 15px 2px 0; font-size: var(--t-rotulo); }
+.legenda li { display: inline-flex; align-items: center; gap: 9px; }
+.legenda svg { width: 21px; height: 21px; flex: none; overflow: visible; }
+.legenda svg.largo { width: 44px; height: 21px; }
+
 .chips { display: none; }
-@media (max-width: 640px) {
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .chip { min-height: 38px; padding: 0 12px; border-radius: 99px; border: 1.5px solid rgba(35, 50, 31, .4); background: transparent; color: var(--tinta); font-weight: 600; font-size: .9rem; cursor: pointer; }
-  .chip.concluida { border-color: #2F6B3A; }
-  .chip.bloqueada { color: #6E6E64; border-style: dashed; }
-  .chip.ativa { background: var(--tinta); color: var(--carta); border-color: var(--tinta); }
+
+.caderno { display: grid; gap: 26px; position: sticky; top: 16px; }
+/* o alerta: a cabeça do papel vai pintada da cor do perigo */
+.alerta { padding: 0 22px 20px; }
+.alerta::after { background: var(--grao-tinta, none) 0 0 / 384px, linear-gradient(var(--cabeca) 46px, transparent 0), var(--cor-papel); --cabeca: var(--telha-S); }
+.alerta .etiqueta { display: flex; height: 46px; color: var(--creme); }
+.alerta.concluido::after { --cabeca: var(--certo); }
+.alerta-texto { font-size: 1.1875rem; font-weight: 700; line-height: 1.34; margin-top: 15px; text-wrap: pretty; }
+.ligacao { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin: 2px 0 -10px; padding: 0; background: none; border: 0; color: var(--verde); font-weight: 700; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.ligacao svg { transition: transform var(--dur-media) var(--ease-saida); }
+.ligacao:hover svg { transform: translateX(3px); }
+
+.ficha { padding: 22px 24px 20px; }
+.ficha h3 { font-size: 1.875rem; line-height: 1.08; margin-top: 8px; text-wrap: balance; }
+.estado { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: var(--t-rotulo); }
+.estado svg { width: 22px; height: 22px; overflow: visible; }
+.estado.concluida { color: var(--certo); }
+.estado.bloqueada { color: var(--tinta-2); }
+.causa { font-weight: 600; margin-top: 8px; line-height: 1.4; color: var(--tinta-2); }
+.resumo { font-size: 1.125rem; line-height: 1.46; margin-top: 12px; text-wrap: pretty; }
+.lista-desafios { list-style: none; padding: 0; margin: 14px 0 0; box-shadow: inset 0 2px 0 var(--folha-2); }
+.lista-desafios li { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0 12px; line-height: 1.35; }
+.pts { font-weight: 700; white-space: nowrap; }
+.pts.muted { font-weight: 500; color: var(--tinta-2); }
+.aviso-bloqueio { margin-top: 12px; line-height: 1.42; color: var(--tinta-2); }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 18px; }
+.atalhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 8px 12px; }
+.atalhos .botao { padding: 6px 8px; font-size: 1rem; }
+.atalhos .botao:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+@media (max-width: 1100px) {
+  .vista-mapa { grid-template-columns: 1fr; gap: 36px; }
+  .caderno { position: static; grid-template-columns: 1fr 1.25fr; gap: 26px 28px; align-items: start; }
+  .caderno .ficha { grid-column: 2; grid-row: 1 / 3; }
+  .atalhos { grid-template-columns: 1fr; align-self: start; }
 }
-.legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 10px 2px 0; font-size: .9rem; }
-.legenda li { display: inline-flex; align-items: center; gap: 7px; }
-.amostra { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--tinta); display: inline-block; }
-.amostra.concluida { background: #2F6B3A; border-color: #1E4A26; }
-.amostra.por-explorar { background: #FFFDF5; border-color: #C77D12; border-width: 3px; }
-.amostra.bloqueada { background: #CFCFC4; border-color: #8C8C80; }
-.amostra.estrada { border-radius: 2px; height: 6px; width: 22px; background: #E7B85C; border: 1.5px solid #23321F; }
-.amostra.trilho { border-radius: 0; height: 0; width: 22px; border: 0; border-top: 2px dashed #8A3B1E; }
-
-.caderno { display: grid; gap: 16px; position: sticky; top: 16px; }
-.alerta { position: relative; background: rgba(217, 72, 28, .14); border: 1px solid rgba(217, 72, 28, .5); border-left: 5px solid var(--brasa); border-radius: var(--raio); padding: 14px 16px; }
-.alerta:not(.concluido) .etiqueta::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brasa); margin-left: 4px; }
-.alerta.concluido { background: rgba(140, 191, 104, .12); border-color: rgba(140, 191, 104, .5); border-left-color: var(--folhosa); }
-.alerta .etiqueta { color: var(--mau-madeira); }
-.alerta.concluido .etiqueta { color: var(--bom-madeira); }
-.alerta-texto { font-family: var(--serif); font-size: 1.2rem; line-height: 1.35; margin-top: 6px; }
-.ligacao { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: none; border: 0; padding: 0; color: var(--lampada); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-
-.ficha { position: relative; padding: 22px 20px 22px; }
-.ficha h3 { font-size: 1.8rem; margin-top: 6px; }
-.estado { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .9rem; }
-.estado.concluida { color: var(--bom-papel); }
-.estado.bloqueada { color: #6E6E64; }
-.estado.por-explorar { color: #8A5208; }
-.causa { font-weight: 600; margin-top: 4px; color: #4D5A47; }
-.resumo { font-family: var(--serif); font-size: 1.1rem; line-height: 1.4; margin-top: 12px; }
-.lista-desafios { list-style: none; padding: 0; margin: 16px 0 0; border-top: 1px dashed rgba(35, 50, 31, .35); }
-.lista-desafios li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed rgba(35, 50, 31, .35); }
-.pts { font-weight: 700; font-variant-numeric: tabular-nums; }
-.pts.muted { font-weight: 500; color: #6E7468; }
-.aviso-bloqueio { margin-top: 14px; font-size: .95rem; color: #5F665B; }
-.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.atalhos { display: flex; flex-wrap: wrap; gap: 10px; }
-
-@media (max-width: 980px) {
-  .vista-mapa { grid-template-columns: 1fr; }
-  .caderno { position: static; }
+@media (max-width: 720px) {
+  .caderno { grid-template-columns: 1fr; gap: 26px; }
+  .caderno .ficha { grid-column: auto; grid-row: auto; }
+}
+@media (max-width: 640px) {
+  .vista-mapa { gap: 32px; }
+  .carta { margin: 0 -6px; padding: 14px 12px 16px; }
+  .carta-topo { margin-bottom: 12px; }
+  .carta-nome { font-size: 1.1875rem; }
+  .vistas { width: 100%; }
+  .vistas button { flex: 1; }
+  .legenda { gap: 6px 16px; margin-top: 12px; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 14px; }
+  .chip { min-height: 44px; padding: 3px 8px 4px; border: 0; background: var(--folha-L); clip-path: var(--corte-c); font-weight: 700; font-size: var(--t-nota); line-height: 1.12; text-wrap: balance; cursor: pointer; }
+  .chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .chip.concluida { background: var(--certo-fundo); }
+  .chip.bloqueada { background: var(--folha-2); color: var(--tinta-2); font-weight: 600; }
+  .chip.ativa { background: var(--verde); color: var(--folha); font-weight: 800; }
+  .chip:focus-visible { outline-offset: -4px; }
+  .ficha { padding: 20px 18px 18px; }
 }
 </style>

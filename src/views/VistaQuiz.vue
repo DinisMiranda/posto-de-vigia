@@ -2,7 +2,7 @@
 /* Quiz inicial (ponto de partida do KPI) e desafio final "Qual foi a causa?". */
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeft, ArrowRight, Search, ClipboardCheck } from 'lucide-vue-next';
+import { ArrowLeft, Search, ClipboardCheck } from 'lucide-vue-next';
 import { useVigiaStore } from '../stores/vigia.js';
 import { zonaPorId } from '../logica/regras.js';
 import quiz from '../dados/quiz.json';
@@ -70,7 +70,7 @@ const objetivo = computed(() => (s.desafioFinal ?? 0) >= 4);
   <div class="vista-quiz">
     <RouterLink class="voltar" :to="{ name: 'mapa' }"><ArrowLeft aria-hidden="true" /> Voltar ao mapa</RouterLink>
 
-    <div class="cabecalho-vista">
+    <div class="cabecalho-vista tabuleta">
       <div>
         <p class="etiqueta"><component :is="final ? Search : ClipboardCheck" aria-hidden="true" /> {{ final ? 'Nível 3 · Desafio final' : 'Nível 1 · Antes de começar' }}</p>
         <h2>{{ dados.titulo }}</h2>
@@ -82,7 +82,7 @@ const objetivo = computed(() => (s.desafioFinal ?? 0) >= 4);
     <section v-if="jaFeito && !terminado" class="caderno-campo cartao">
       <h3>Já fizeste o quiz inicial</h3>
       <p>Acertaste {{ s.quizInicial }} de 5. Esse é o teu ponto de partida: vais compará-lo com o desafio final.</p>
-      <button type="button" class="botao primario" @click="continuar">Continuar <ArrowRight aria-hidden="true" /></button>
+      <button type="button" class="botao primario seta" @click="continuar">Continuar</button>
     </section>
 
     <!-- perguntas -->
@@ -102,7 +102,7 @@ const objetivo = computed(() => (s.desafioFinal ?? 0) >= 4);
           />
 
           <Transition name="nota">
-            <div v-if="final && respondida" class="explicacao" :class="escolhida === pergunta.certa ? 'bem' : 'mal'">
+            <div v-if="final && respondida" class="explicacao bilhete" :class="escolhida === pergunta.certa ? 'bem' : 'mal'">
               <p class="veredicto">{{ escolhida === pergunta.certa ? 'Certo.' : 'Não foi isso.' }}</p>
               <p>{{ pergunta.explicacao }}</p>
               <p class="zona-ligada">Aprendeste isto em: {{ zonaPorId(pergunta.zona).nome }}</p>
@@ -112,11 +112,11 @@ const objetivo = computed(() => (s.desafioFinal ?? 0) >= 4);
       </Transition>
 
       <div class="acoes">
-        <button v-if="!final" type="button" class="botao primario" :class="{ vivo: !!escolhida }" :disabled="!escolhida" @click="confirmar">
-          {{ ultima ? 'Terminar' : 'Seguinte' }} <ArrowRight aria-hidden="true" />
+        <button v-if="!final" type="button" class="botao primario seta" :class="{ vivo: !!escolhida }" :disabled="!escolhida" @click="confirmar">
+          {{ ultima ? 'Terminar' : 'Seguinte' }}
         </button>
-        <button v-else-if="respondida" type="button" class="botao primario vivo" @click="seguinte">
-          {{ ultima ? 'Ver resultado' : 'Próximo caso' }} <ArrowRight aria-hidden="true" />
+        <button v-else-if="respondida" type="button" class="botao primario seta vivo" @click="seguinte">
+          {{ ultima ? 'Ver resultado' : 'Próximo caso' }}
         </button>
       </div>
     </section>
@@ -126,7 +126,7 @@ const objetivo = computed(() => (s.desafioFinal ?? 0) >= 4);
       <p class="grande">{{ acertos }}<span>/5</span></p>
       <h3>Ponto de partida registado</h3>
       <p>Não mostramos as respostas agora: vais descobri-las nas zonas do parque. No fim, o desafio “Qual foi a causa?” mostra quanto aprendeste.</p>
-      <button type="button" class="botao primario" @click="continuar">Ir para o parque de merendas <ArrowRight aria-hidden="true" /></button>
+      <button type="button" class="botao primario seta" @click="continuar">Ir para o parque de merendas</button>
     </section>
 
     <!-- fim do desafio final: comparação com o quiz inicial (KPI do objetivo 1) -->
@@ -145,42 +145,37 @@ const objetivo = computed(() => (s.desafioFinal ?? 0) >= 4);
       <p v-if="acertos >= 4" class="objetivo bem">Reconheceste a causa em {{ acertos }} de 5 incêndios. Sabes ler os sinais que um vigia procura.</p>
       <p v-else class="objetivo">Acertaste {{ acertos }} de 5. Volta às zonas onde falhaste e tenta outra vez: conta a melhor tentativa.</p>
       <div class="acoes">
-        <RouterLink class="botao primario" :to="{ name: 'cartao' }">Ver o cartão “O que fazer” <ArrowRight aria-hidden="true" /></RouterLink>
-        <button v-if="!objetivo" type="button" class="botao no-papel" @click="repetir">Tentar outra vez</button>
+        <RouterLink class="botao primario seta" :to="{ name: 'cartao' }">Ver o cartão “O que fazer”</RouterLink>
+        <button v-if="!objetivo" type="button" class="botao" @click="repetir">Tentar outra vez</button>
       </div>
     </section>
   </div>
 </template>
 
 <style scoped>
-.vista-quiz { max-width: 760px; margin: 0 auto; }
-.etiqueta { color: var(--lampada); }
+.vista-quiz { max-width: 820px; margin: 0 auto; }
 .cartao { min-height: 200px; }
-.topo-caderno { display: flex; align-items: center; gap: 14px; margin: 0 0 10px; min-height: 40px; padding-right: 140px; }
-.pagina { will-change: transform, opacity; }
-.nota-enter-active { transition: opacity .3s var(--ease-saida), transform .35s var(--ease-mola); }
-.nota-enter-from { opacity: 0; transform: translateY(-6px) rotate(-.6deg); }
-.cartao h3 { font-size: 1.5rem; }
-.cartao > p { font-size: 1.05rem; margin: 10px 0 18px; }
-.numero { font-family: var(--mao); font-size: 1.5rem; line-height: 1; color: var(--lapis); }
-@media (max-width: 560px) { .topo-caderno { padding-right: 78px; gap: 8px; } .numero { font-size: 1.3rem; white-space: nowrap; } }
-.enunciado { font-family: var(--serif); font-size: clamp(1.3rem, 1.1rem + .8vw, 1.6rem); line-height: 1.3; margin: 6px 0 18px; outline: none; text-wrap: pretty; }
-.explicacao { margin-top: 16px; padding: 14px 16px; border-radius: 4px; border-left: 5px solid; transform: rotate(-.35deg); box-shadow: 0 1px 2px rgba(60, 40, 10, .15), 0 10px 18px -12px rgba(60, 40, 10, .45); }
-.explicacao.bem { background: #E2EFD6; border-color: var(--bom-papel); }
-.explicacao.mal { background: #F5E1D8; border-color: var(--mau-papel); }
-.veredicto { font-weight: 700; font-size: 1.1rem; }
-.zona-ligada { margin-top: 8px; font-size: .9rem; color: #4D5A47; }
-.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-.fim { text-align: center; }
-.fim .acoes { justify-content: center; }
-.cartao > p.grande { font-family: var(--serif); font-size: 4rem; font-weight: 700; line-height: 1; }
-.cartao > p.grande span { font-size: 1.6rem; color: #4D5A47; }
-.comparacao { display: flex; justify-content: center; gap: 48px; margin: 22px 0 10px; }
-.coluna { display: grid; justify-items: center; gap: 8px; }
-.barra-v { width: 64px; height: 160px; background: rgba(35, 50, 31, .1); border-radius: 6px 6px 0 0; display: flex; align-items: flex-end; overflow: hidden; }
-.barra-v span { width: 100%; border-radius: 6px 6px 0 0; transition: height 1.2s cubic-bezier(.2, .8, .2, 1); }
-.antes { background: #9AA58F; }
-.depois { background: var(--bom-papel); }
-.objetivo { font-family: var(--serif); font-size: 1.2rem; max-width: 46ch; margin: 14px auto 0; }
-.objetivo.bem { color: var(--bom-papel); }
+.topo-caderno { display: flex; align-items: center; gap: 16px; margin: 0 0 10px; min-height: 40px; }
+.nota-enter-active { transition: opacity .16s linear, transform .24s var(--ease-saida); }
+.nota-enter-from { opacity: 0; transform: translateY(-8px); }
+.cartao h3 { font-size: 1.625rem; }
+.cartao > p { font-size: 1.125rem; margin: 10px 0 18px; }
+.cartao > .numero, .numero { font-size: 1.125rem; font-weight: 700; margin: 0; color: var(--tinta-2); }
+.cartao h3.enunciado { font-size: clamp(1.3125rem, 1.1rem + .8vw, 1.5625rem); font-weight: 700; line-height: 1.3; margin: 8px 0 20px; outline: none; text-wrap: pretty; }
+.explicacao { margin-top: 20px; }
+.veredicto { font-size: 1.25rem; font-weight: 800; line-height: 1.25; margin-bottom: 4px; }
+.zona-ligada { margin-top: 8px; color: var(--tinta-2); font-weight: 600; }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 24px; }
+.cartao > p.grande { font-size: 6rem; font-weight: 800; line-height: 1; margin: 0 0 6px -.04em; }
+.cartao > p.grande span { font-size: .5em; color: var(--tinta-2); }
+/* antes e depois: duas colunas, cada uma com o lado do sol e o lado da sombra */
+.comparacao { display: flex; gap: 46px; margin: 22px 0 10px; }
+.coluna { display: grid; gap: 9px; line-height: 1.3; }
+.coluna strong { font-size: 1.75rem; font-weight: 800; line-height: 1.15; }
+.barra-v { width: 92px; height: 176px; display: flex; align-items: flex-end; background: var(--folha-2); }
+.barra-v span { width: 100%; transition: height .7s var(--ease-saida); }
+.antes { background: linear-gradient(90deg, var(--ceu-L) 64%, var(--ceu) 0); }
+.depois { background: linear-gradient(90deg, var(--giesta) 64%, var(--giesta-S) 0); }
+.cartao > p.objetivo { font-size: 1.1875rem; max-width: 52ch; margin: 16px 0 0; }
+.objetivo.bem { color: var(--certo); font-weight: 700; }
 </style>

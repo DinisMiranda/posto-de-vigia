@@ -3,8 +3,10 @@
    +10 por cada risco encontrado; dois erros seguidos dão uma pista. */
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { Flame, ShieldCheck, Lightbulb, Timer } from 'lucide-vue-next';
-import CenaFundo from './cena/CenaFundo.vue';
+import TelaImpressa from '../desenho/TelaImpressa.vue';
+import { pintarCenario } from '../desenho/cenarios.js';
 import SimboloCena from './cena/SimboloCena.vue';
+import NumeroFixo from './NumeroFixo.vue';
 
 const props = defineProps({
   desafio: { type: Object, required: true },
@@ -21,7 +23,7 @@ const CAIXAS = {
   fogareiro: [-46, -60, 92, 70], bancada: [-64, -92, 128, 96], lanterna: [-42, -62, 84, 84],
   led: [-32, -62, 64, 66], extintor: [-30, -134, 64, 138], fogocampo: [-62, -130, 124, 136],
   fumador: [-26, -110, 64, 114], beata: [-42, -52, 84, 60], garrafa: [-56, -26, 112, 36],
-  placa: [-50, -116, 106, 120], caminhante: [-34, -102, 64, 106], carroerva: [-122, -96, 244, 104],
+  placa: [-68, -124, 138, 128], caminhante: [-34, -102, 64, 106], carroerva: [-122, -96, 244, 104],
   carrojanela: [-108, -94, 214, 114], atrelado: [-154, -96, 350, 104], estacionamento: [-150, -162, 324, 172],
   faixa: [-152, -130, 314, 134],
 };
@@ -37,7 +39,7 @@ let relogio = null;
 
 const riscos = computed(() => props.desafio.alvos.filter(a => a.risco));
 const elementos = computed(() => [
-  ...props.desafio.decor.map(d => ({ ...d, decor: true })),
+  ...props.desafio.decor.map((d, i, todos) => ({ ...d, decor: true, numero: todos.slice(0, i).filter(o => o.s === d.s).length })),
   ...props.desafio.alvos,
 ].sort((a, b) => a.y - b.y));
 // enquadramento: corta o céu vazio (no campismo fica o céu, por causa da lanterna)
@@ -48,6 +50,12 @@ const mostraPista = computed(() => pistas.value > 0 && !acabou.value);
 function caixa(a) {
   const [x, y, w, h] = CAIXAS[a.s] || [-40, -80, 80, 84];
   return { x, y, w, h };
+}
+
+// a mira: os quatro cantos à volta do que se pode tocar, como num visor
+function mira(a) {
+  const { x, y, w, h } = caixa(a), l = Math.min(20, w * 0.26, h * 0.3), [d, b] = [x + w, y + h];
+  return `M${x} ${y + l}V${y}H${x + l}M${d - l} ${y}H${d}V${y + l}M${d} ${b - l}V${b}H${d - l}M${x + l} ${b}H${x}V${b - l}`;
 }
 
 function tocar(a) {
@@ -91,19 +99,21 @@ function teclado(e, a) {
 <template>
   <div class="desafio-cena">
     <div class="barra-estado">
-      <p class="contador" aria-live="polite">
+      <p class="contador papelinho" aria-live="polite">
         <Flame aria-hidden="true" /> {{ encontrados.length }} de {{ riscos.length }} riscos encontrados
       </p>
-      <p v-if="dificil" class="relogio" :class="{ urgente: tempo <= 10 }"><Timer aria-hidden="true" /> {{ tempo }} s</p>
-      <p v-else-if="guiado" class="guiado">Modo guiado: os elementos em que podes tocar estão marcados.</p>
+      <p v-if="dificil" class="relogio papelinho" :class="{ urgente: tempo <= 10 }"><Timer aria-hidden="true" /> <span><NumeroFixo :valor="tempo" /> s</span></p>
+      <p v-else-if="guiado" class="guiado papelinho">Modo guiado: os elementos em que podes tocar estão marcados.</p>
     </div>
 
-    <p class="deslizar" aria-hidden="true">Desliza para ver a cena toda ↔</p>
+    <p class="deslizar papelinho" aria-hidden="true">Desliza para ver a cena toda ↔</p>
+    <div class="quadro-cena papel">
     <div class="palco-cena" tabindex="-1">
+     <div class="estampa">
+      <TelaImpressa class="fundo" :pintar="(x, w, h) => pintarCenario(x, w, h, desafio.cenario, topo)" />
       <svg class="cena" :viewBox="`0 ${topo} 1200 ${700 - topo}`" role="group" :aria-label="`Cena: ${desafio.titulo}. ${desafio.instrucao}`">
-        <CenaFundo :tipo="desafio.cenario" />
         <g v-for="(e, i) in elementos" :key="e.id || 'd' + i" :transform="`translate(${e.x},${e.y}) scale(${e.e || 1})`">
-          <SimboloCena v-if="e.decor" :s="e.s" :cor="e.cor" style="pointer-events: none" />
+          <SimboloCena v-if="e.decor" :s="e.s" :cor="e.cor" :cenario="desafio.cenario" :numero="e.numero" style="pointer-events: none" />
           <g
             v-else class="alvo"
             :class="{
@@ -115,21 +125,24 @@ function teclado(e, a) {
             role="button" tabindex="0" :aria-label="e.nome + (encontrados.includes(e.id) ? ' (risco encontrado)' : seguros.includes(e.id) ? ' (seguro)' : '')"
             @click="tocar(e)" @keydown="teclado($event, e)"
           >
-            <SimboloCena :s="e.s" :cor="e.cor" />
-            <rect class="toque" :x="caixa(e).x" :y="caixa(e).y" :width="caixa(e).w" :height="caixa(e).h" rx="14" />
+            <SimboloCena :s="e.s" :cor="e.cor" :cenario="desafio.cenario" />
+            <rect class="toque" :x="caixa(e).x" :y="caixa(e).y" :width="caixa(e).w" :height="caixa(e).h" />
+            <g class="mira" aria-hidden="true"><path class="por-baixo" :d="mira(e)" /><path :d="mira(e)" /></g>
           </g>
         </g>
         <!-- marcas por cima de tudo -->
         <g v-for="a in desafio.alvos.filter(a => encontrados.includes(a.id) || seguros.includes(a.id))" :key="'m' + a.id"
            :transform="`translate(${a.x + (caixa(a).x + caixa(a).w) * (a.e || 1)},${a.y + caixa(a).y * (a.e || 1)})`" class="marca" :class="a.risco ? 'risco' : 'ok'">
-          <circle r="17" />
+          <circle r="19" class="aro" /><circle r="16" />
           <path v-if="a.risco" d="M0,-8 V2 M0,8 V8.5" />
           <path v-else d="M-7,0 L-2,5 L7,-5" />
         </g>
       </svg>
+     </div>
+    </div>
     </div>
 
-    <div class="explicacao" aria-live="polite">
+    <div class="explicacao papel" aria-live="polite">
       <template v-if="ultimo">
         <p class="tipo" :class="ultimo.risco ? 'risco' : 'ok'">
           <component :is="ultimo.risco ? Flame : ShieldCheck" aria-hidden="true" />
@@ -139,58 +152,64 @@ function teclado(e, a) {
         <p>{{ ultimo.explicacao }}</p>
       </template>
       <p v-else class="instrucao">{{ desafio.instrucao }}</p>
-      <p v-if="mostraPista" class="pista"><Lightbulb aria-hidden="true" /> <span><strong>Pista:</strong> {{ desafio.pista }} Os riscos que faltam estão a piscar.</span></p>
+      <p v-if="mostraPista" class="pista bilhete"><Lightbulb aria-hidden="true" /> <span><strong>Pista:</strong> {{ desafio.pista }} Os riscos que faltam estão marcados a amarelo.</span></p>
     </div>
   </div>
 </template>
 
 <style scoped>
-.desafio-cena { display: grid; gap: 14px; }
-.barra-estado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
-.contador { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1rem; }
-.contador svg { color: var(--brasa); }
-.guiado { color: var(--texto-2); font-size: .95rem; }
-.relogio { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.2rem; }
-.relogio.urgente { color: var(--mau-madeira); animation: pulsar 1s infinite; }
-@keyframes pulsar { 50% { opacity: .5; } }
-.palco-cena {
-  position: relative; border-radius: 4px; overflow: hidden;
-  /* moldura de madeira com passe-partout, como uma fotografia do posto */
-  padding: 10px; background: var(--papel); border: 6px solid #4A3627;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2), var(--sombra-papel);
-}
-.palco-cena::after { content: ""; position: absolute; inset: 10px; pointer-events: none; background-image: var(--grao); background-size: 180px; mix-blend-mode: overlay; opacity: .35; box-shadow: inset 0 0 40px rgba(40, 25, 10, .35); }
-.cena { display: block; width: 100%; height: auto; }
+.desafio-cena { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.barra-estado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; }
+.contador { font-size: 1.125rem; font-weight: 800; }
+.contador svg { color: var(--telha); }
+.guiado { font-weight: 600; line-height: 1.35; }
+.relogio { font-size: 1.125rem; }
+.relogio.urgente { --cor-papel: var(--telha-S); color: var(--creme); }
+
+/* a cena é uma estampa com margem de papel */
+.quadro-cena { --cai: 7px; padding: 14px; }
+.palco-cena { position: relative; overflow: hidden; }
+.estampa { position: relative; }
+.estampa::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--grao-tinta, none) 0 0 / 384px; }
+.fundo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cena { position: relative; display: block; width: 100%; height: auto; }
 .deslizar { display: none; }
 /* em ecrãs estreitos a cena fica maior e desliza na horizontal, para os elementos se poderem tocar */
 @media (max-width: 640px) {
+  .quadro-cena { padding: 9px; }
   .palco-cena { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
-  .cena { width: 660px; max-width: none; }
-  .deslizar { display: block; font-size: .9rem; color: var(--texto-2); margin-bottom: -6px; }
+  .estampa { width: 660px; }
+  .deslizar { display: inline-flex; width: fit-content; min-height: 0; padding: 5px 13px 6px; margin-bottom: -6px; font-size: var(--t-nota); }
 }
 
+/* onde se pode tocar: os cantos de um visor, claros com um fundo escuro, para se verem de dia e de noite */
 .alvo { cursor: pointer; outline: none; }
-.alvo .toque { fill: transparent; stroke: transparent; stroke-width: 3; }
-.alvo:hover .toque { fill: rgba(255, 255, 255, .12); stroke: rgba(255, 255, 255, .7); stroke-dasharray: 8 6; }
-.alvo:focus-visible .toque { stroke: #FFD166; stroke-width: 4; stroke-dasharray: 8 6; }
-.alvo.marcado .toque { stroke: rgba(255, 255, 255, .8); stroke-dasharray: 8 6; animation: marcar 2.4s ease-in-out infinite; }
-.alvo.pista .toque { stroke: #FFD166; stroke-width: 5; fill: rgba(255, 209, 102, .18); animation: marcar 1s ease-in-out infinite; }
-.alvo.encontrado .toque { stroke: var(--brasa); stroke-width: 4; fill: rgba(217, 72, 28, .12); stroke-dasharray: none; }
-.alvo.seguro .toque { stroke: #2F6B3A; stroke-width: 3; stroke-dasharray: none; fill: rgba(47, 107, 58, .08); }
-@keyframes marcar { 50% { stroke-opacity: .25; } }
-.marca circle { stroke: #fff; stroke-width: 3; }
-.marca path { stroke: #fff; stroke-width: 3.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.marca.risco circle { fill: var(--brasa); }
-.marca.ok circle { fill: #2F6B3A; }
-.marca { animation: aparecer .35s cubic-bezier(.2, 1.4, .4, 1); transform-box: fill-box; }
+.toque { fill: transparent; }
+.mira { opacity: 0; pointer-events: none; transition: opacity var(--dur-curta); }
+.mira path { fill: none; stroke: var(--folha-L); stroke-width: 4; stroke-linecap: square; }
+.mira .por-baixo { stroke: var(--tinta); stroke-width: 8.5; }
+.alvo:hover .mira, .alvo.marcado .mira, .alvo.encontrado .mira, .alvo.seguro .mira, .alvo.pista .mira, .alvo:focus-visible .mira { opacity: 1; }
+.alvo.encontrado .mira path:last-child { stroke: #F07A55; }
+.alvo.seguro .mira path:last-child { stroke: #A9CF8E; }
+.alvo.pista .mira path:last-child { stroke: var(--giesta); stroke-width: 7; }
+.alvo.pista .mira .por-baixo { stroke-width: 12; }
+.alvo.pista .mira { animation: piscar .9s ease-in-out 5; }
+@keyframes piscar { 50% { opacity: .1; } }
+/* com o teclado, a mira fecha-se numa moldura inteira */
+.alvo:focus-visible .toque { stroke: var(--folha-L); stroke-width: 5; paint-order: stroke; filter: drop-shadow(0 0 1.5px var(--tinta)) drop-shadow(0 0 1.5px var(--tinta)); }
+.marca .aro { fill: var(--folha-L); }
+.marca path { stroke: var(--folha-L); stroke-width: 4.4; fill: none; stroke-linecap: square; }
+.marca.risco circle:not(.aro) { fill: var(--telha-S); }
+.marca.ok circle:not(.aro) { fill: var(--certo); }
+.marca { animation: aparecer .2s linear; }
 @keyframes aparecer { from { opacity: 0; } }
 
-.explicacao { background: var(--madeira-2); border: 1px solid var(--madeira-3); border-radius: var(--raio); padding: 16px 18px; min-height: 120px; }
-.explicacao h4 { font-family: var(--serif); font-size: 1.3rem; margin: 4px 0 6px; }
-.instrucao { font-family: var(--serif); font-size: 1.2rem; }
-.tipo { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: var(--t-rotulo); }
-.tipo.risco { color: var(--mau-madeira); }
-.tipo.ok { color: var(--bom-madeira); }
-.pista { display: flex; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: rgba(240, 180, 60, .14); color: #F6D58E; }
-.pista svg { flex: none; margin-top: 3px; }
+.explicacao { padding: 18px 26px 22px; min-height: 134px; }
+.explicacao h4 { font-size: 1.5rem; line-height: 1.15; margin: 5px 0 6px; }
+.explicacao > p { font-size: 1.125rem; max-width: 76ch; text-wrap: pretty; }
+.instrucao { font-weight: 700; }
+.explicacao > .tipo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.0625rem; }
+.tipo.risco { color: var(--perigo); }
+.tipo.ok { color: var(--certo); }
+.pista { margin-top: 14px; }
 </style>

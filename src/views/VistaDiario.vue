@@ -2,8 +2,10 @@
 /* Diário da Época (GDD, secções 9 a 11): a narrativa ramificada, de março a setembro. */
 import { computed, nextTick, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { ArrowLeft, ArrowRight, Lock, RotateCcw } from 'lucide-vue-next';
+import { ArrowLeft, RotateCcw } from 'lucide-vue-next';
 import PainelEpoca from '../components/PainelEpoca.vue';
+import Recorte from '../desenho/Recorte.vue';
+import { SELOS } from '../desenho/marcos.js';
 import { useEpocaStore } from '../stores/epoca.js';
 import { EPISODIOS, VARIAVEIS, noPorId } from '../logica/narrativa.js';
 
@@ -62,7 +64,7 @@ const ligacao = computed(() => (e.estado.marcas.mosaico
 <template>
   <div class="vista-diario">
     <RouterLink class="voltar" :to="{ name: 'mapa' }"><ArrowLeft aria-hidden="true" /> Voltar ao mapa</RouterLink>
-    <div class="cabecalho-vista">
+    <div class="cabecalho-vista tabuleta">
       <div>
         <p class="etiqueta">Episódio {{ e.episodio.numero }} de {{ EPISODIOS.length }}: {{ e.episodio.titulo }}</p>
         <h2>Diário da Época</h2>
@@ -70,14 +72,14 @@ const ligacao = computed(() => (e.estado.marcas.mosaico
       </div>
     </div>
 
-    <p v-if="e.semGuardar" class="aviso-guardar" role="alert">Não conseguimos guardar o diário neste dispositivo. Podes continuar, mas não feches a página.</p>
+    <p v-if="e.semGuardar" class="aviso-guardar bilhete mal" role="alert">Não conseguimos guardar o diário neste dispositivo. Podes continuar, mas não feches a página.</p>
 
     <div v-if="!e.aberto" class="papel fechado">
-      <Lock aria-hidden="true" />
+      <svg class="cadeado" viewBox="0 0 28 28" aria-hidden="true"><Recorte :pecas="SELOS.bloqueada" /></svg>
       <div>
         <h3 ref="tituloFechado" tabindex="-1">O episódio {{ e.episodio.numero }} ainda está fechado</h3>
         <p>{{ e.episodio.fechado }}</p>
-        <RouterLink class="botao primario" :to="{ name: 'mapa' }">Ir para o mapa <ArrowRight aria-hidden="true" /></RouterLink>
+        <RouterLink class="botao primario seta" :to="{ name: 'mapa' }">Ir para o mapa</RouterLink>
       </div>
     </div>
 
@@ -88,7 +90,7 @@ const ligacao = computed(() => (e.estado.marcas.mosaico
         <p class="data">{{ e.no.momento }}. {{ e.no.local }}</p>
         <h3 :id="'no-' + e.no.id" ref="tituloNo" tabindex="-1">{{ e.no.titulo }}</h3>
 
-        <p v-for="a in e.chegaram" :key="a.legenda" class="chegou">
+        <p v-for="a in e.chegaram" :key="a.legenda" class="chegou bilhete bem">
           <strong>{{ a.legenda }}:</strong> {{ descrever(a.efeitos) }}.
         </p>
 
@@ -134,7 +136,7 @@ const ligacao = computed(() => (e.estado.marcas.mosaico
           >
             <span class="letra" aria-hidden="true">{{ o.id }}</span>
             <span class="rotulo">
-              <span>{{ o.rotulo }}<template v-if="o.efeitos?.orcamento < 0"> · {{ fmt(-o.efeitos.orcamento) }} €</template></span>
+              <span>{{ o.rotulo }}<template v-if="o.efeitos?.orcamento < 0"> · {{ fmt(-o.efeitos.orcamento) }}&nbsp;€</template></span>
               <span v-if="!o.disponivel && !e.pendente" :id="'motivo-' + o.id" class="motivo">{{ o.motivo }}</span>
             </span>
             <RotateCcw v-if="o.acao === 'recomecar'" aria-hidden="true" />
@@ -152,7 +154,7 @@ const ligacao = computed(() => (e.estado.marcas.mosaico
               <p v-if="e.no.detalhe">{{ e.no.detalhe }}</p>
               <p class="fonte">Dados reais: <a href="https://www.icnf.pt" rel="noopener" target="_blank">ICNF</a> (incêndios) e <a href="https://www.ipma.pt" rel="noopener" target="_blank">IPMA</a> (perigo de incêndio).</p>
             </details>
-            <button type="button" class="botao primario" @click="seguir">{{ rotuloSeguir }} <ArrowRight aria-hidden="true" /></button>
+            <button type="button" class="botao primario seta" @click="seguir">{{ rotuloSeguir }}</button>
           </div>
         </div>
       </article>
@@ -161,67 +163,65 @@ const ligacao = computed(() => (e.estado.marcas.mosaico
 </template>
 
 <style scoped>
-.grelha { display: grid; grid-template-columns: minmax(0, 46rem) 260px; gap: 32px; align-items: start; }
-.lateral { grid-column: 2; grid-row: 1; position: sticky; top: 16px; }
-.pagina { grid-column: 1; grid-row: 1; padding: clamp(22px, 4vw, 44px); }
+.cabecalho-vista { max-width: calc(47rem + 34px + 290px); }
+.grelha { display: grid; grid-template-columns: minmax(0, 47rem) 290px; gap: 34px; align-items: start; }
+.lateral { grid-column: 2; grid-row: 1; position: sticky; top: 20px; }
+.pagina { grid-column: 1; grid-row: 1; padding: clamp(24px, 4vw, 42px) clamp(20px, 4vw, 46px) clamp(26px, 4vw, 46px); }
 
-.data { font-size: var(--t-rotulo); color: #4D5A47; margin: 0; }
-h3 { font-size: var(--t-2xl); margin: 4px 0 18px; }
+.data { font-weight: 700; color: var(--tinta-2); }
+h3 { font-size: var(--t-2xl); line-height: 1.12; margin: 5px 0 18px; text-wrap: balance; }
 h3:focus { outline: none; }
-.texto { font-family: var(--serif); font-size: 1.2rem; line-height: 1.6; max-width: 62ch; margin: 0 0 14px; }
-.chegou { border-left: 3px solid var(--bom-papel); padding: 8px 14px; background: rgba(45, 106, 39, .08); margin: 0 0 18px; }
+.texto { font-size: 1.1875rem; line-height: 1.6; max-width: 60ch; margin: 0 0 14px; text-wrap: pretty; }
+.chegou { margin: 0 0 20px; }
 
-.opcoes { border: 0; padding: 0; margin: 26px 0 0; display: grid; gap: 10px; }
-.opcao {
-  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 10px 16px;
-  border: 1.5px solid rgba(35, 50, 31, .35); border-radius: var(--raio); background: rgba(255, 255, 255, .35);
-  color: var(--tinta); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
-  transition: background var(--dur-curta), border-color var(--dur-curta);
-}
-.opcao:hover:not(:disabled) { background: rgba(255, 255, 255, .7); border-color: var(--tinta); }
-.opcao:disabled { cursor: default; }
-.opcao:disabled:not(.escolhida) .rotulo > span:first-child, .opcao:disabled:not(.escolhida) .letra { opacity: .55; }
-.opcao.escolhida { border-color: var(--tinta); background: var(--tinta); color: var(--carta); }
-.opcao svg { margin-left: auto; width: 18px; height: 18px; flex: none; }
-.letra { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1.5px solid currentColor; border-radius: 50%; font-family: var(--serif); }
-.rotulo { display: grid; gap: 2px; }
-.motivo { font-weight: 400; font-size: var(--t-nota); color: #4D5A47; }
+.opcoes { margin-top: 28px; }
+.opcao .rotulo { display: grid; gap: 2px; font-weight: 600; }
+.opcao.escolhida { --ponta: var(--tinta); }
+.opcao.escolhida .letra { color: var(--giesta); }
+.opcao.escolhida .rotulo { font-weight: 800; }
+.motivo { font-weight: 500; color: var(--tinta-2); }
+.opcao > svg { width: 20px; height: 20px; }
 
 .resposta-area:focus { outline: none; }
-.resposta { margin-top: 22px; padding-top: 20px; border-top: 1.5px dashed rgba(35, 50, 31, .35); }
-.o-que-aconteceu { font-family: var(--serif); font-size: 1.2rem; line-height: 1.55; margin: 0 0 10px; }
-.regra { font-weight: 600; margin: 0 0 14px; padding-left: 12px; border-left: 3px solid var(--tinta); }
-.numeros { margin: 0 0 18px; font-size: var(--t-md); }
-.numeros summary { cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
-.numeros p { margin: 8px 0 0; }
-.fonte a { color: inherit; }
+.resposta { margin-top: 26px; padding-top: 24px; box-shadow: inset 0 2px 0 var(--folha-2); }
+.o-que-aconteceu { font-size: 1.1875rem; line-height: 1.55; margin: 0 0 14px; max-width: 60ch; }
+.regra { font-weight: 700; margin: 0 0 16px; }
+.numeros { margin: 0 0 20px; }
+.numeros summary { display: list-item; cursor: pointer; padding: 10px 0; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; width: fit-content; }
+.numeros p { margin: 6px 0 0; }
 
-.linha-tempo { list-style: none; padding: 0; margin: 22px 0 14px; display: grid; gap: 0; border-left: 2px solid rgba(35, 50, 31, .3); }
-.linha-tempo li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 12px; padding: 8px 0 8px 16px; position: relative; }
-.linha-tempo li::before { content: ""; position: absolute; left: -6px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--carta); border: 2px solid var(--tinta); }
-.linha-tempo .quando { color: #4D5A47; }
-.linha-tempo .o-que { font-weight: 600; }
-/* a decisão de março, sublinhada a lápis vermelho */
-.linha-tempo .marco .o-que { text-decoration: underline 2.5px var(--carimbo); text-underline-offset: 4px; }
+/* as decisões da época, ligadas pelo tracejado do trilho */
+.linha-tempo { list-style: none; padding: 0; margin: 24px 0 18px; }
+.linha-tempo li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 12px; padding: 8px 0 12px 46px; position: relative; }
+.linha-tempo li:not(:last-child)::after { content: ""; position: absolute; left: 13px; top: 37px; bottom: -6px; width: 4px; background: repeating-linear-gradient(var(--telha-S) 0 9px, transparent 0 15px); }
+.linha-tempo li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--verde); }
+.linha-tempo .quando { color: var(--tinta-2); font-weight: 600; }
+.linha-tempo .o-que { font-weight: 700; }
+/* a decisão de março, sublinhada, como diz o texto do balanço */
+.linha-tempo .marco::before { background: var(--giesta); }
+.linha-tempo .marco .o-que { text-decoration: underline; text-decoration-color: var(--telha); text-decoration-thickness: 4px; text-underline-offset: 5px; }
 .linha-tempo .desfecho::before { background: var(--tinta); }
-.ligacao { font-family: var(--serif); font-size: 1.15rem; margin: 0 0 14px; }
-table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: var(--t-md); }
-th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(35, 50, 31, .2); vertical-align: top; }
+.ligacao { font-size: 1.125rem; margin: 0 0 14px; }
+table { border-collapse: collapse; width: 100%; margin-top: 6px; }
+th, td { text-align: left; padding: 9px 10px 10px 0; vertical-align: top; border-bottom: 2px solid var(--folha-2); }
+th { color: var(--tinta-2); }
 
-.aviso-guardar { margin: 0 0 16px; padding: 10px 14px; border-left: 3px solid var(--lampada); background: rgba(240, 180, 60, .12); max-width: 46rem; }
+.aviso-guardar { margin: 0 0 20px; max-width: 47rem; }
+.fechado { display: flex; gap: 20px; padding: 30px; max-width: 47rem; }
 .fechado h3:focus { outline: none; }
-.fechado { display: flex; gap: 18px; padding: 28px; max-width: 46rem; }
-.fechado > svg { flex: none; width: 28px; height: 28px; margin-top: 4px; }
-.fechado h3 { margin-top: 0; font-size: var(--t-xl); }
+.fechado .cadeado { flex: none; width: 46px; height: 46px; overflow: visible; }
+.fechado h3 { margin: 2px 0 8px; font-size: var(--t-xl); }
 .fechado p { margin: 0 0 18px; }
 
+@media (max-width: 1000px) and (min-width: 761px) { .grelha { grid-template-columns: minmax(0, 1fr) 232px; gap: 24px; } }
 @media (max-width: 760px) {
-  .grelha { grid-template-columns: 1fr; gap: 16px; }
+  .grelha { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .lateral { grid-column: 1; position: sticky; top: 0; }
   .pagina { grid-row: 2; }
   .texto, .o-que-aconteceu { font-size: 1.125rem; }
   .linha-tempo li { grid-template-columns: 1fr; gap: 0; }
+  .fechado { flex-direction: column; gap: 10px; padding: 24px 20px; }
   /* não deixar o título ou a resposta focados por baixo da barra fixa */
-  h3, .resposta-area { scroll-margin-top: 96px; }
+  h3, .resposta-area { scroll-margin-top: 110px; }
 }
 </style>

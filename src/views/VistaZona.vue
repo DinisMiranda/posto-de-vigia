@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue';
-import { ArrowLeft, ArrowRight, Search, MessageSquareText, Mountain, CheckCircle2, Zap, Telescope, Lightbulb } from 'lucide-vue-next';
+import { ArrowLeft, Search, MessageSquareText, Mountain, CheckCircle2, Zap, Telescope, Lightbulb } from 'lucide-vue-next';
 import { useVigiaStore } from '../stores/vigia.js';
+import ZonaArte from '../components/ZonaArte.vue';
 import { zonaPorId, DESAFIOS, pontosMaximos } from '../logica/regras.js';
 
 const props = defineProps({ id: { type: String, required: true } });
@@ -26,13 +27,14 @@ const desafios = computed(() => zona.value.desafios.map((id, i) => {
 <template>
   <div class="vista-zona">
     <RouterLink class="voltar" :to="{ name: 'mapa' }"><ArrowLeft aria-hidden="true" /> Voltar ao mapa</RouterLink>
-    <div class="cabecalho-vista">
+    <div class="cabecalho-vista tabuleta">
       <div>
         <p class="etiqueta">{{ zona.causa }}</p>
         <h2>{{ zona.nome }}</h2>
         <p class="lead">{{ zona.resumo }}</p>
       </div>
-      <p v-if="concluida" class="selo"><CheckCircle2 aria-hidden="true" /> Zona concluída</p>
+      <ZonaArte :id="id" />
+      <p v-if="concluida" class="selo papelinho"><CheckCircle2 aria-hidden="true" /> Zona concluída</p>
     </div>
 
     <ol class="desafios">
@@ -51,10 +53,10 @@ const desafios = computed(() => zona.value.desafios.map((id, i) => {
           <p v-else-if="!d.disponivel" class="pontos muted">Faz primeiro o desafio {{ i }}</p>
           <p v-else class="pontos muted">Até {{ d.max }} pontos</p>
           <div class="botoes">
-            <RouterLink v-if="d.disponivel" class="botao" :class="d.r ? 'no-papel' : 'primario'" :to="{ name: 'desafio', params: { id, desafio: d.id } }">
-              {{ d.r ? 'Repetir' : 'Começar' }} <ArrowRight aria-hidden="true" />
+            <RouterLink v-if="d.disponivel" class="botao" :class="d.r ? '' : 'primario seta'" :to="{ name: 'desafio', params: { id, desafio: d.id } }">
+              {{ d.r ? 'Repetir' : 'Começar' }}
             </RouterLink>
-            <RouterLink v-if="d.r?.semPistas && d.tipo !== 'encosta'" class="botao no-papel" :to="{ name: 'desafio', params: { id, desafio: d.id }, query: { modo: 'dificil' } }">
+            <RouterLink v-if="d.r?.semPistas && d.tipo !== 'encosta'" class="botao" :to="{ name: 'desafio', params: { id, desafio: d.id }, query: { modo: 'dificil' } }">
               <Zap aria-hidden="true" /> Modo difícil
             </RouterLink>
           </div>
@@ -62,35 +64,35 @@ const desafios = computed(() => zona.value.desafios.map((id, i) => {
       </li>
     </ol>
 
-    <section v-if="concluida" class="dica">
+    <section v-if="concluida" class="dica papel">
       <p class="etiqueta"><Lightbulb aria-hidden="true" /> O que fazer</p>
       <p class="texto-dica">{{ zona.dica }}</p>
-      <RouterLink class="botao secundario" :to="{ name: 'observatorio', params: { id } }"><Telescope aria-hidden="true" /> Ver os dados desta zona no Observatório</RouterLink>
+      <RouterLink class="botao" :to="{ name: 'observatorio', params: { id } }"><Telescope aria-hidden="true" /> Ver os dados desta zona no Observatório</RouterLink>
     </section>
   </div>
 </template>
 
 <style scoped>
-.etiqueta { color: var(--lampada); }
-.selo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--bom-madeira); background: rgba(140, 191, 104, .14); border: 1px solid rgba(140, 191, 104, .4); padding: 8px 14px; border-radius: 99px; }
-.desafios { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
-.desafio { position: relative; padding: 24px 22px 20px; display: flex; flex-direction: column; gap: 6px; transform: rotate(-.35deg); transition: transform var(--dur-media) var(--ease-saida), box-shadow var(--dur-media); }
-.desafio:nth-child(even) { transform: rotate(.4deg); }
-.desafio:hover { transform: translateY(-3px) rotate(0); box-shadow: var(--sombra-papel-alta); }
-.selo-feito { position: absolute; top: 18px; right: 18px; padding: 2px 10px; border: 1.5px solid var(--bom-papel); border-radius: var(--raio); color: var(--bom-papel); font: 600 var(--t-rotulo) var(--cond); }
-.desafio.indisponivel { opacity: .6; }
-.passo { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .9rem; color: #4D5A47; }
-.desafio h3 { font-size: 1.6rem; }
-.texto { font-size: 1.05rem; }
-.categoria { font-size: var(--t-rotulo); font-weight: 600; color: #5E6458; }
-.rodape-desafio { margin-top: auto; padding-top: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px dashed rgba(35, 50, 31, .3); }
-.pontos { font-variant-numeric: tabular-nums; }
-.pontos strong { font-size: 1.4rem; }
-.pontos.muted { color: #6E7468; }
-.sem-pistas { margin-left: 6px; font-size: .8rem; font-weight: 700; color: var(--bom-papel); background: #E2EFD6; padding: 2px 8px; border-radius: 99px; }
-.sem-pistas.dificil { color: #8A3B1E; background: #F5E1D8; }
-.botoes { display: flex; flex-wrap: wrap; gap: 8px; }
-.dica { margin-top: 26px; padding: 18px 20px; border-radius: var(--raio); background: rgba(140, 191, 104, .1); border: 1px solid rgba(140, 191, 104, .35); display: grid; gap: 12px; justify-items: start; }
-.dica .etiqueta { color: var(--bom-madeira); }
-.texto-dica { font-family: var(--serif); font-size: 1.25rem; line-height: 1.4; max-width: 60ch; }
+.selo { --cor-papel: var(--giesta); color: var(--tinta); font-weight: 800; }
+.selo svg { width: 1.4em; height: 1.4em; }
+.desafios { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 30px; }
+.desafio { padding: 24px 28px 22px; display: flex; flex-direction: column; gap: 6px; }
+.selo-feito { position: absolute; top: 0; right: 26px; padding: 12px 12px 17px; background: var(--certo); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%); color: var(--creme); font-weight: 800; font-size: 1rem; line-height: 1.1; }
+/* o que ainda não se pode fazer é uma folha sem tinta, da cor da parede */
+.desafio.indisponivel { --cor-papel: #D9DEC3; color: var(--tinta-2); }
+.passo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-right: 84px; font-weight: 700; color: var(--tinta-2); }
+.desafio h3 { font-size: 1.875rem; line-height: 1.1; margin: 4px 0 2px; text-wrap: balance; }
+.texto { font-size: 1.125rem; line-height: 1.45; }
+.categoria { font-weight: 600; color: var(--tinta-2); }
+.rodape-desafio { margin-top: auto; padding-top: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; }
+.pontos strong { font-size: 1.625rem; font-weight: 800; line-height: 1; }
+.pontos.muted { color: var(--tinta-2); }
+.sem-pistas { display: inline-block; margin-left: 6px; padding: 2px 10px 3px; font-size: var(--t-nota); font-weight: 700; color: var(--certo); background: var(--certo-fundo); }
+.sem-pistas.dificil { color: var(--errado); background: var(--errado-fundo); }
+.botoes { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.dica { max-width: 880px; margin-top: 34px; padding: 24px 28px 22px; display: grid; gap: 12px; justify-items: start; --cor-papel: #E1E5C2; }
+.dica .etiqueta { color: var(--certo); }
+.dica .botao { --face: var(--folha); --lado: #B9C196; }
+.texto-dica { font-size: 1.1875rem; line-height: 1.5; max-width: 62ch; text-wrap: pretty; }
+@media (max-width: 560px) { .desafio { padding: 20px 20px 18px; } .dica { padding: 20px 20px 18px; } }
 </style>

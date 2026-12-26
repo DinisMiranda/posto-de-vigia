@@ -23,7 +23,7 @@ const linhas = computed(() => VARIAVEIS.map(v => {
 </script>
 
 <template>
-  <section class="painel-epoca" aria-label="Estado da época">
+  <section class="painel-epoca tabuleta" aria-label="Estado da época">
     <h3 class="sr">Estado da época</h3>
     <dl>
       <div v-for="l in linhas" :key="l.id" class="linha" :class="[l.id, { bom: l.bom === true, mau: l.bom === false }]">
@@ -43,31 +43,37 @@ const linhas = computed(() => VARIAVEIS.map(v => {
 </template>
 
 <style scoped>
-.painel-epoca { border: 1px solid var(--madeira-3); border-radius: var(--raio); background: var(--madeira); padding: var(--e-4) var(--e-5); }
-dl { margin: 0; display: grid; gap: var(--e-4); }
-.linha { display: grid; gap: 4px; }
-dt { font-size: var(--t-rotulo); color: var(--texto-2); }
+.painel-epoca { padding: 24px 26px 28px; }
+dl { margin: 0; display: grid; gap: 17px; }
+.linha { display: grid; gap: 2px; }
+dt { font-size: var(--t-rotulo); font-weight: 600; color: #D5DCBB; }
 .curto { display: none; }
-dd { margin: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 10px; }
-.valor { font-family: var(--serif); font-weight: 700; font-size: 1.5rem; color: var(--texto); font-variant-numeric: tabular-nums; }
-.delta { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; font-size: var(--t-rotulo); color: var(--texto-2); }
-.delta svg { width: 16px; height: 16px; }
-.bom .delta { color: var(--bom-madeira); }
-.mau .delta { color: var(--mau-madeira); }
-.barra { grid-column: 1 / -1; height: 6px; background: rgba(243, 234, 219, .12); }
-.barra span { display: block; height: 100%; background: var(--texto-2); transition: width var(--dur-longa) var(--ease-saida); }
-.risco .barra span { background: var(--brasa); }
+dd { margin: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 5px 10px; }
+.valor { font-weight: 800; font-size: 1.625rem; line-height: 1.15; white-space: nowrap; }
+.delta { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; font-size: var(--t-rotulo); }
+.delta svg { width: 18px; height: 18px; stroke-width: 3.2; }
+.bom .delta { color: #B9DB9C; }
+.mau .delta { color: #F9BC9B; }
+.barra { grid-column: 1 / -1; height: 12px; background: var(--verde-S); }
+.barra span { display: block; height: 100%; background: linear-gradient(var(--cor, var(--giesta)) 62%, var(--sombra, var(--giesta-S)) 0); transition: width var(--dur-longa) var(--ease-saida); }
+.risco { --cor: #E4694A; --sombra: #A83A26; }
+.resiliencia { --cor: #8DBB74; --sombra: #5A8A55; }
+.confianca { --cor: var(--ceu-L); --sombra: #5E9A9C; }
 
-/* no telemóvel, uma barra fixa no topo com os quatro valores */
+/* no telemóvel, uma chapa presa ao topo com os quatro valores */
 @media (max-width: 760px) {
-  .painel-epoca { position: sticky; top: 0; z-index: 5; padding: 10px 12px; border-radius: 0; margin: 0 calc(-1 * var(--gutter)); border-width: 0 0 1px; }
-  dl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .painel-epoca { position: sticky; top: 0; z-index: 5; padding: 10px var(--gutter) 13px; margin: 0 calc(-1 * var(--gutter)); }
+  .painel-epoca::before { clip-path: none; box-shadow: inset 0 -4px 0 var(--verde-S); }
+  .painel-epoca::after { display: none; }
+  dl { grid-template-columns: minmax(0, .7fr) minmax(0, 1.12fr) minmax(0, 1.12fr) minmax(0, 1.08fr); gap: 9px; }
   dt { font-size: var(--t-nota); line-height: 1.15; }
   .longo { display: none; }
   .curto { display: inline; }
-  dd { grid-template-columns: 1fr; }
-  .valor { font-size: 1.1rem; }
+  /* os números alinham em cima e as barras em baixo, haja ou não mudança para mostrar */
+  .linha { grid-template-rows: auto 1fr; }
+  dd { grid-template-columns: 1fr; align-content: space-between; }
+  .valor { font-size: 1.0625rem; }
+  .barra { height: 9px; }
   .delta { font-size: var(--t-nota); }
 }
-@media (prefers-reduced-motion: reduce) { .barra span { transition: none; } }
 </style>

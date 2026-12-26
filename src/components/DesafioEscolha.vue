@@ -2,9 +2,10 @@
 /* Desafio de decisão: perguntas com explicação imediata.
    +10 se acertar à primeira; ao segundo erro aparece uma pista e uma opção errada sai. */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { ArrowRight, Lightbulb, Timer } from 'lucide-vue-next';
+import { Lightbulb, Timer } from 'lucide-vue-next';
 import ListaOpcoes from './ListaOpcoes.vue';
 import MarcasProgresso from './MarcasProgresso.vue';
+import NumeroFixo from './NumeroFixo.vue';
 
 const props = defineProps({
   desafio: { type: Object, required: true },
@@ -99,7 +100,7 @@ onBeforeUnmount(() => clearInterval(relogio));
     <div class="topo">
       <MarcasProgresso :total="perguntas.length" :feitas="indice + (resolvida ? 1 : 0)" />
       <p class="numero">Pergunta {{ indice + 1 }} de {{ perguntas.length }}</p>
-      <p v-if="dificil" class="relogio leitura" :class="{ urgente: tempo <= 7 && !resolvida }"><Timer aria-hidden="true" /> {{ tempo }} s</p>
+      <p v-if="dificil" class="relogio papelinho" :class="{ urgente: tempo <= 7 && !resolvida }"><Timer aria-hidden="true" /> <span><NumeroFixo :valor="tempo" /> s</span></p>
     </div>
     <Transition name="pagina" mode="out-in" @after-enter="focarPergunta">
     <div :key="indice">
@@ -111,9 +112,9 @@ onBeforeUnmount(() => clearInterval(relogio));
     />
 
     <p v-if="!resolvida && riscadas.length && !comPista" class="aviso">Ainda não. Pensa outra vez.</p>
-    <p v-if="comPista && !resolvida" class="pista"><Lightbulb aria-hidden="true" /> <span><strong>Pista:</strong> {{ p.pista }}</span></p>
+    <p v-if="comPista && !resolvida" class="pista bilhete"><Lightbulb aria-hidden="true" /> <span><strong>Pista:</strong> {{ p.pista }}</span></p>
 
-    <div v-if="resolvida" class="explicacao" :class="acertouAPrimeira || escolhida === p.certa ? 'bem' : 'mal'">
+    <div v-if="resolvida" class="explicacao bilhete" :class="acertouAPrimeira || escolhida === p.certa ? 'bem' : 'mal'">
       <p class="veredicto">
         <template v-if="acertouAPrimeira">Certo à primeira. +10 pontos.</template>
         <template v-else-if="escolhida === p.certa">Certo, mas não à primeira.</template>
@@ -128,27 +129,24 @@ onBeforeUnmount(() => clearInterval(relogio));
     </Transition>
 
     <div class="acoes">
-      <button v-if="resolvida" type="button" class="botao primario vivo" @click="seguinte">
-        {{ ultima ? 'Ver resultado' : 'Pergunta seguinte' }} <ArrowRight aria-hidden="true" />
+      <button v-if="resolvida" type="button" class="botao primario seta vivo" @click="seguinte">
+        {{ ultima ? 'Ver resultado' : 'Pergunta seguinte' }}
       </button>
     </div>
   </section>
 </template>
 
 <style scoped>
-.topo { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; min-height: 40px; }
+.cartao { max-width: 860px; }
+.topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 10px; min-height: 40px; }
 .topo .relogio { margin-left: auto; }
-.relogio { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.relogio.urgente { color: var(--mau-papel); animation: pulsar 1s infinite; }
-@keyframes pulsar { 50% { opacity: .5; } }
-.numero { font-family: var(--mao); font-size: 1.5rem; line-height: 1; color: var(--lapis); white-space: nowrap; }
-.enunciado { font-family: var(--serif); font-size: 1.45rem; line-height: 1.3; margin: 6px 0 18px; outline: none; }
-.aviso { margin-top: 12px; font-weight: 600; color: var(--mau-papel); }
-.pista { display: flex; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: #F7E7C2; color: #5E4310; }
-.pista svg { flex: none; margin-top: 3px; }
-.explicacao { margin-top: 16px; padding: 14px 16px; border-radius: 4px; border-left: 5px solid; transform: rotate(-.35deg); box-shadow: 0 1px 2px rgba(60, 40, 10, .15), 0 10px 18px -12px rgba(60, 40, 10, .45); }
-.explicacao.bem { background: #E2EFD6; border-color: var(--bom-papel); }
-.explicacao.mal { background: #F5E1D8; border-color: var(--mau-papel); }
-.veredicto { font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
-.acoes { display: flex; gap: 10px; margin-top: 20px; }
+.relogio { --cor-papel: var(--folha-2); min-height: 40px; padding: 2px 15px 3px 12px; font-size: 1.125rem; }
+.relogio.urgente { --cor-papel: var(--telha-S); color: var(--creme); }
+.numero { font-size: 1.125rem; font-weight: 700; color: var(--tinta-2); white-space: nowrap; }
+.enunciado { font-size: clamp(1.3125rem, 1.1rem + .8vw, 1.5625rem); font-weight: 700; line-height: 1.3; margin: 8px 0 20px; outline: none; text-wrap: pretty; }
+.aviso { margin-top: 18px; font-weight: 700; color: var(--errado); }
+.pista { margin-top: 18px; }
+.explicacao { margin-top: 20px; }
+.veredicto { font-size: 1.25rem; font-weight: 800; line-height: 1.25; margin-bottom: 4px; }
+.acoes { display: flex; gap: 10px; margin-top: 24px; }
 </style>

@@ -329,8 +329,8 @@
       {
         "id": "led",
         "s": "led",
-        "x": 1060,
-        "y": 545,
+        "x": 1080,
+        "y": 580,
         "e": 1,
         "risco": false,
         "nome": "Lanterna LED à porta da tenda",
@@ -846,6 +846,6 @@
     "tipo": "encosta",
     "categoria": "prevencao",
     "titulo": "A encosta",
-    "instrucao": "Tens 2 500 € e quatro estações até ao verão. Limpa, planta ou vende. No fim, o verão testa as tuas escolhas."
+    "instrucao": "Tens 2 500 € e quatro estações até ao verão. Limpa, planta ou vende. No fim, o verão testa as tuas escolhas."
   }
 }

@@ -21,7 +21,7 @@
       "id": "NO_01", "episodio": 1, "momento": "Março", "local": "Cabine do posto", "titulo": "A reunião", "chegada": "março",
       "quem": ["marta", "joaquim"],
       "texto": [
-        "A Eng.ª Marta pousa uma folha na mesa: 2 500 € para a época toda.",
+        "A Eng.ª Marta pousa uma folha na mesa: 2 500 € para a época toda.",
         "Joaquim: «Na Meia Encosta volto a pôr eucalipto. É o que paga.»",
         "Marta: «Ou plantamos ali uma faixa de folhosas. Chega para uma coisa bem feita. Qual?»"
       ],
@@ -48,7 +48,7 @@
         "O Joaquim sobe ao posto de boné na mão. Perdeu o rendimento de uma parcela.",
         "Joaquim: «Quero perceber porquê. A floresta tem de dar de comer a quem cá fica.»"
       ],
-      "detalhe": "Uma parcela de eucalipto adulto rende cerca de 1 100 € quando se corta. As folhosas não dão rendimento rápido.",
+      "detalhe": "Uma parcela de eucalipto adulto rende cerca de 1 100 € quando se corta. As folhosas não dão rendimento rápido.",
       "opcoes": [
         { "id": "A", "rotulo": "Mostrar-lhe os números do Observatório", "seguinte": "NO_03",
           "requer": { "observatorio": 1 }, "bloqueada": "Consulta primeiro o Observatório.",

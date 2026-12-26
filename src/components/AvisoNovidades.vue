@@ -4,6 +4,8 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { useVigiaStore } from '../stores/vigia.js';
 import { NIVEIS, INSIGNIAS } from '../logica/regras.js';
 import InsigniaArte from './InsigniaArte.vue';
+import Recorte from '../desenho/Recorte.vue';
+import { NIVEL_NOVO } from '../desenho/insignias.js';
 
 const s = useVigiaStore();
 const dialogo = ref(null);
@@ -39,10 +41,7 @@ function seguinte() { s.novidades.shift(); }
     <template v-if="conteudo">
       <div class="arte" :class="{ nivel: !conteudo.insignia }">
         <InsigniaArte v-if="conteudo.insignia" :id="conteudo.insignia" />
-        <svg v-else viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="56" fill="#F0B43C" />
-          <path d="M60 24 L70 48 L96 50 L76 66 L82 92 L60 78 L38 92 L44 66 L24 50 L50 48 Z" fill="#2E2119" />
-        </svg>
+        <svg v-else viewBox="4 4 112 116" aria-hidden="true"><Recorte :pecas="NIVEL_NOVO" /></svg>
       </div>
       <p class="etiqueta">{{ conteudo.etiqueta }}</p>
       <h2 id="novidade-titulo">{{ conteudo.titulo }}</h2>
@@ -53,18 +52,21 @@ function seguinte() { s.novidades.shift(); }
 </template>
 
 <style scoped>
-.novidade {
-  border: 0; padding: 30px 28px 26px; border-radius: 10px;
-  width: min(420px, calc(100% - 32px));
-  background: var(--carta); color: var(--tinta); text-align: center;
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .7);
+/* a folha, o fundo e a entrada vêm de App.vue */
+.novidade { text-align: center; }
+.arte { width: 148px; margin: -78px auto 12px; animation: pregar .4s var(--ease-saida); }
+.arte svg { display: block; width: 100%; height: auto; }
+@keyframes pregar { from { transform: translateY(-20px) scale(1.1); } }
+.etiqueta { justify-content: center; }
+h2 { font-size: 2.125rem; margin-top: 2px; text-wrap: balance; }
+.texto { font-size: 1.125rem; line-height: 1.45; margin: 10px 0 22px; text-wrap: pretty; }
+/* em ecrãs baixos o desenho não sai da folha; se houver largura, fica ao lado do texto */
+@media (max-height: 480px) { .arte { width: 112px; margin-top: 0; } }
+@media (max-height: 480px) and (min-width: 480px) {
+  .novidade[open] { display: grid; grid-template-columns: 124px minmax(0, 1fr); column-gap: 28px; align-content: center; width: min(560px, calc(100% - 40px)); text-align: left; }
+  .arte { grid-row: 1 / 5; align-self: center; width: auto; margin: 0; }
+  .etiqueta { justify-content: flex-start; }
+  h2 { font-size: 1.875rem; }
+  .novidade .botao { justify-self: start; }
 }
-.novidade[open] { animation: entrar .45s cubic-bezier(.2, 1.3, .4, 1); }
-.novidade::backdrop { background: rgba(20, 14, 10, .7); }
-@keyframes entrar { from { transform: scale(.85) translateY(10px); opacity: 0; } }
-.arte { width: 132px; margin: 0 auto 14px; animation: brilho 1.4s ease-out; }
-@keyframes brilho { from { transform: rotate(-12deg) scale(.6); } 70% { transform: rotate(4deg) scale(1.05); } }
-.etiqueta { color: var(--brasa-escura); }
-h2 { font-size: 2rem; margin-top: 4px; }
-.texto { font-family: var(--serif); font-size: 1.15rem; line-height: 1.4; margin: 10px 0 20px; }
 </style>

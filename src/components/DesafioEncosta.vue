@@ -2,11 +2,14 @@
 /* Desafio da encosta (Floresta de produção): limpar, plantar ou vender ao longo de quatro estações
    e ver o verão pôr as escolhas à prova. As métricas são as do Tema 2. */
 import { computed, onBeforeUnmount, ref } from 'vue';
-import { Axe, Sprout, TrendingUp, Coins, Sun, ArrowRight, Flame, ShieldCheck, TriangleAlert, Leaf } from 'lucide-vue-next';
+import { Axe, Sprout, TrendingUp, Coins, Sun, Flame, ShieldCheck, TriangleAlert, Leaf } from 'lucide-vue-next';
+import Recorte from '../desenho/Recorte.vue';
+import { PLANTAS, CHAO, mapaDaEncosta, vegetacao } from '../desenho/encosta.js';
+import { SELOS } from '../desenho/marcos.js';
 import { useVigiaStore } from '../stores/vigia.js';
 import { classeDe } from '../logica/regras.js';
 import {
-  ESTACOES, TIPOS, ACOES, VENDA, POLIGONOS, LARGURA, ALTURA, LIMIAR,
+  ESTACOES, TIPOS, ACOES, VENDA, LARGURA, LIMIAR,
   acoesPossiveis, podeAgir, riscoParcela, metricas, nomeParcela,
 } from '../logica/encosta.js';
 
@@ -33,14 +36,21 @@ const parcelas = computed(() => fotografia.value || e.value.parcelas);
 const m = computed(() => (fase.value !== 'gerir' && e.value.resultado ? e.value.resultado.antes : metricas(e.value.parcelas)));
 const p = computed(() => (selecionada.value === null ? null : e.value.parcelas[selecionada.value]));
 const ICONES = { limpar: Axe, autoctone: Sprout, eucalipto: TrendingUp, vender: Coins };
-const caminho = pts => 'M' + pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join('L') + 'Z';
-const centro = i => { const pts = POLIGONOS[i]; return [pts.reduce((a, q) => a + q[0], 0) / pts.length, pts.reduce((a, q) => a + q[1], 0) / pts.length]; };
+// num ecrã estreito o papel é mais alto, para as parcelas e os nomes caberem
+const estreito = typeof matchMedia !== 'undefined' ? matchMedia('(max-width: 640px)') : null;
+const alto = ref(!!estreito?.matches);
+const mudar = ev => { alto.value = ev.matches; };
+estreito?.addEventListener('change', mudar);
+const mapa = computed(() => mapaDaEncosta(alto.value));
+const lugar = id => { const [x, y] = mapa.value.parcelas[id].centro; return { left: `clamp(var(--meia), ${(x / LARGURA * 100).toFixed(2)}%, calc(100% - var(--meia)))`, top: `${((y + mapa.value.cimo) / (mapa.value.alto + mapa.value.cimo) * 100).toFixed(2)}%` }; };
+const plantas = q => vegetacao(mapa.value.parcelas[q.id], q, { ardida: ardidas.value.has(q.id), arde: aArder.value.has(q.id), escala: mapa.value.escala });
 const euros = v => `${Math.round(v).toLocaleString('pt-PT')} €`;
 
 function corParcela(q) {
-  if (ardidas.value.has(q.id)) return TIPOS.ardido.cor;
+  if (ardidas.value.has(q.id)) return CHAO.ardido;
+  if (aArder.value.has(q.id)) return CHAO.arde;
   if (camada.value === 'risco') return classeDe(riscoParcela(q, parcelas.value)).cor;
-  return TIPOS[q.tipo].cor;
+  return CHAO[q.tipo];
 }
 
 function agir(acao) {
@@ -65,7 +75,7 @@ function avancar() {
   });
   temporizadores.push(setTimeout(() => { fase.value = 'relatorio'; aArder.value = new Set(); }, passo * (r.vagas.length + 2.5)));
 }
-onBeforeUnmount(() => temporizadores.forEach(clearTimeout));
+onBeforeUnmount(() => { temporizadores.forEach(clearTimeout); estreito?.removeEventListener('change', mudar); });
 
 const r = computed(() => e.value.resultado);
 const criterios = computed(() => {
@@ -103,11 +113,12 @@ function terminar() {
 
 <template>
   <div class="encosta">
+    <div class="quadro papel">
     <ol class="estacoes" aria-label="Estações">
       <li v-for="(x, i) in ESTACOES" :key="x.id" :class="{ feita: i < e.estacao || fase !== 'gerir', atual: i === e.estacao && fase === 'gerir' }">
-        <span class="n">{{ i + 1 }}</span> {{ x.nome }}
+        <span class="n bola">{{ i + 1 }}</span> <span class="texto">{{ x.nome }}</span>
       </li>
-      <li :class="{ atual: fase !== 'gerir' }"><Flame aria-hidden="true" /> Teste do verão</li>
+      <li class="teste" :class="{ atual: fase !== 'gerir' }"><span class="n bola"><Flame aria-hidden="true" /></span> <span class="texto">Teste do verão</span></li>
     </ol>
 
     <div class="metricas">
@@ -125,6 +136,7 @@ function terminar() {
         <p class="valor pequeno"><output>{{ m.resiliencia }}%</output></p>
       </div>
     </div>
+    </div>
 
     <div class="corpo">
       <div class="papel carta">
@@ -135,38 +147,46 @@ function terminar() {
             <button type="button" :class="{ ativa: camada === 'risco' }" :aria-pressed="camada === 'risco'" @click="camada = 'risco'">Risco</button>
           </div>
         </div>
-        <svg class="mapa-encosta" :viewBox="`0 0 ${LARGURA} ${ALTURA + 40}`" role="group" aria-label="Parcelas da encosta. Escolhe uma para agir.">
-          <defs>
-            <pattern id="mato-denso" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-              <line x1="0" y1="0" x2="0" y2="10" stroke="#857543" stroke-width="2.2" opacity=".55" />
-            </pattern>
-            <pattern id="mato-leve" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-              <line x1="0" y1="0" x2="0" y2="16" stroke="#857543" stroke-width="1.6" opacity=".35" />
-            </pattern>
-          </defs>
-          <text class="seta-subida" x="16" y="24">▲ encosta acima</text>
-          <g v-for="q in parcelas" :key="q.id"
-             class="parcela" :class="{ selecionada: selecionada === q.id, arde: aArder.has(q.id), ardida: ardidas.has(q.id), agiu: q.agiu }"
-             role="button" :tabindex="fase === 'gerir' ? 0 : -1" :aria-label="`${q.nome}: ${TIPOS[q.tipo].nome}, combustível ${Math.round(q.comb)}%, risco ${Math.round(riscoParcela(q, parcelas))}%`"
-             @click="fase === 'gerir' && (selecionada = q.id)" @keydown.enter.prevent="fase === 'gerir' && (selecionada = q.id)" @keydown.space.prevent="fase === 'gerir' && (selecionada = q.id)">
-            <path :d="caminho(POLIGONOS[q.id])" :fill="corParcela(q)" class="fundo" />
-            <path v-if="!ardidas.has(q.id) && q.comb > 25" :d="caminho(POLIGONOS[q.id])" :fill="q.comb > 50 ? 'url(#mato-denso)' : 'url(#mato-leve)'" class="textura" />
-            <path :d="caminho(POLIGONOS[q.id])" class="contorno" />
-            <text :x="centro(q.id)[0]" :y="centro(q.id)[1] - 6" class="rotulo-parcela" text-anchor="middle">{{ q.nome }}</text>
-            <text :x="centro(q.id)[0]" :y="centro(q.id)[1] + 14" class="tipo-parcela" text-anchor="middle">{{ ardidas.has(q.id) ? 'ardeu' : TIPOS[q.tipo].nome }}</text>
-            <circle v-if="q.agiu && fase === 'gerir'" :cx="centro(q.id)[0] + 44" :cy="centro(q.id)[1] - 22" r="9" class="feito" />
-          </g>
-          <rect x="0" :y="ALTURA" :width="LARGURA" height="40" fill="#5B5B5B" />
-          <path :d="`M0,${ALTURA + 20} H${LARGURA - 170}`" stroke="#F3EADB" stroke-width="3" stroke-dasharray="30 22" />
-          <text :x="LARGURA - 14" :y="ALTURA + 26" text-anchor="end" class="estrada-txt">Estrada do parque</text>
-        </svg>
+        <div class="terreno" :class="`camada-${camada}`">
+          <svg class="mapa-encosta" :viewBox="`0 ${-mapa.cimo} ${LARGURA} ${mapa.alto + mapa.cimo}`" role="group" aria-label="Parcelas da encosta. Escolhe uma para agir.">
+            <defs>
+              <g v-for="(d, nome) in PLANTAS" :id="`enc-${nome}`" :key="nome"><Recorte :pecas="d" /></g>
+            </defs>
+            <Recorte :pecas="mapa.fundo" />
+            <path v-for="q in parcelas" :key="`b${q.id}`" class="borda" :d="mapa.parcelas[q.id].borda" />
+            <g v-for="q in parcelas" :key="q.id"
+               class="parcela" :class="{ selecionada: selecionada === q.id, arde: aArder.has(q.id), ardida: ardidas.has(q.id), agiu: q.agiu }"
+               role="button" :tabindex="fase === 'gerir' ? 0 : -1" :aria-label="`${q.nome}: ${TIPOS[q.tipo].nome}, combustível ${Math.round(q.comb)}%, risco ${Math.round(riscoParcela(q, parcelas))}%`"
+               @click="fase === 'gerir' && (selecionada = q.id)" @keydown.enter.prevent="fase === 'gerir' && (selecionada = q.id)" @keydown.space.prevent="fase === 'gerir' && (selecionada = q.id)">
+              <path class="realce" :d="mapa.parcelas[q.id].forma" />
+              <path class="fundo" :d="mapa.parcelas[q.id].forma" :fill="corParcela(q)" />
+              <Recorte :pecas="mapa.parcelas[q.id].relevo" />
+              <path class="foco" :d="mapa.parcelas[q.id].forma" />
+              <g v-if="camada === 'vegetacao' || ardidas.has(q.id) || aArder.has(q.id)" class="plantas">
+                <use v-for="(v, i) in plantas(q)" :key="`${v.nome}-${i}`" :href="`#enc-${v.nome}`" :transform="`translate(${v.x},${v.y}) scale(${v.k})`" :class="v.nome" />
+              </g>
+            </g>
+            <Recorte :pecas="mapa.estrada" />
+          </svg>
+          <p class="sr">A estrada do parque passa em baixo e a encosta sobe a partir dela.</p>
+          <!-- os nomes são etiquetas de papel por cima do desenho, para se lerem em qualquer cor e tamanho -->
+          <div class="nomes" aria-hidden="true">
+            <p class="seta-subida">▲ encosta acima</p>
+            <p v-for="q in parcelas" :key="q.id" class="placa" :class="{ selecionada: selecionada === q.id, queimada: ardidas.has(q.id) }" :style="lugar(q.id)">
+              <span class="rotulo-parcela">{{ q.nome.replace(/ (?=.* )/g, '\u00A0') }}</span>
+              <span class="tipo-parcela">{{ ardidas.has(q.id) ? 'ardeu' : TIPOS[q.tipo].nome }}</span>
+              <svg v-if="q.agiu && fase === 'gerir'" class="feito" viewBox="0 0 28 28"><Recorte :pecas="SELOS.concluida" /></svg>
+            </p>
+            <p class="estrada-txt" :style="{ height: `${mapa.faixa / (mapa.alto + mapa.cimo) * 100}%` }"><span>Estrada do parque</span></p>
+          </div>
+        </div>
         <ul class="legenda">
-          <li v-for="t in ['mato', 'eucalipto', 'pinhal', 'autoctone', 'ardido']" :key="t"><span class="amostra" :style="{ background: TIPOS[t].cor }"></span>{{ TIPOS[t].nome }}</li>
-          <li><span class="amostra" style="background: repeating-linear-gradient(35deg, #E4DDBC 0 4px, #B5A57A 4px 6px)"></span>Muito combustível</li>
+          <li v-for="t in ['mato', 'eucalipto', 'pinhal', 'autoctone', 'ardido']" :key="t"><svg class="amostra" viewBox="-36 -76 72 84" :style="{ '--chao': CHAO[t] }" aria-hidden="true"><use :href="`#enc-${t}`" :transform="t === 'mato' ? 'translate(0,-10) scale(1.3)' : ''" /></svg>{{ TIPOS[t].nome }}</li>
+          <li><svg class="amostra" viewBox="-36 -76 72 84" :style="{ '--chao': CHAO.mato }" aria-hidden="true"><use href="#enc-seco" transform="translate(-10,-26) scale(1.1)" /><use href="#enc-seco" transform="translate(9,-2) scale(1.1)" /></svg>Muito combustível</li>
         </ul>
       </div>
 
-      <aside class="painel" aria-live="polite">
+      <aside class="painel papel" aria-live="polite">
         <!-- gestão -->
         <template v-if="fase === 'gerir'">
           <div class="estacao-txt">
@@ -181,10 +201,10 @@ function terminar() {
               <div><dt>Combustível</dt><dd><span class="mini"><span :style="{ width: p.comb + '%' }"></span></span>{{ Math.round(p.comb) }}%</dd></div>
               <div><dt>Risco</dt><dd>{{ Math.round(riscoParcela(p, e.parcelas)) }}%</dd></div>
             </dl>
-            <p v-if="eVerao && acoesPossiveis(p).includes('limpar')" class="aviso"><TriangleAlert aria-hidden="true" /> Limpar agora obriga a usar máquinas num dia de perigo máximo.</p>
+            <p v-if="eVerao && acoesPossiveis(p).includes('limpar')" class="aviso bilhete mal"><TriangleAlert aria-hidden="true" /> Limpar agora obriga a usar máquinas num dia de perigo máximo.</p>
             <div class="acoes-parcela">
-              <button v-for="a in acoesPossiveis(p)" :key="a" type="button" class="acao" :disabled="!podeAgir(e, p, a).ok" :title="podeAgir(e, p, a).porque || ''" @click="agir(a)">
-                <component :is="ICONES[a]" aria-hidden="true" />
+              <button v-for="a in acoesPossiveis(p)" :key="a" type="button" class="opcao acao" :disabled="!podeAgir(e, p, a).ok" :title="podeAgir(e, p, a).porque || ''" @click="agir(a)">
+                <span class="letra"><component :is="ICONES[a]" aria-hidden="true" /></span>
                 <span class="acao-nome">{{ ACOES[a].nome }}</span>
                 <span class="acao-custo">{{ a === 'vender' ? '+' + euros(VENDA[p.tipo]) : '−' + euros(ACOES[a].custo) }}</span>
                 <span class="acao-txt">{{ podeAgir(e, p, a).ok ? ACOES[a].texto : podeAgir(e, p, a).porque }}</span>
@@ -193,16 +213,16 @@ function terminar() {
           </div>
           <p v-else class="dica">Escolhe uma parcela no mapa. Podes agir uma vez por parcela em cada estação.</p>
 
-          <p v-if="ultimaAcao" class="ultima">
+          <p v-if="ultimaAcao" class="ultima bilhete">
             {{ ACOES[ultimaAcao.acao].nome }} em {{ ultimaAcao.parcela }}:
             risco <strong :class="ultimaAcao.risco <= 0 ? 'bem' : 'mal'">{{ ultimaAcao.risco > 0 ? '+' : '' }}{{ ultimaAcao.risco }}</strong>,
             resiliência <strong :class="ultimaAcao.resiliencia >= 0 ? 'bem' : 'mal'">{{ ultimaAcao.resiliencia > 0 ? '+' : '' }}{{ ultimaAcao.resiliencia }}</strong>,
             {{ ultimaAcao.dinheiro >= 0 ? '+' : '−' }}{{ euros(Math.abs(ultimaAcao.dinheiro)) }}
           </p>
 
-          <button type="button" class="botao primario avancar" @click="avancar">
+          <button type="button" class="botao primario seta avancar" @click="avancar">
             <template v-if="eVerao"><Sun aria-hidden="true" /> Chega o verão: ver o que acontece</template>
-            <template v-else>Avançar para {{ ESTACOES[e.estacao + 1].nome.toLowerCase() }} <ArrowRight aria-hidden="true" /></template>
+            <template v-else>Avançar para {{ ESTACOES[e.estacao + 1].nome.toLowerCase() }}</template>
           </button>
           <p v-if="!eVerao" class="nota">O mato cresce de estação para estação, sobretudo na primavera.</p>
         </template>
@@ -224,10 +244,10 @@ function terminar() {
           </ul>
           <h4>Pontos</h4>
           <ul class="criterios">
-            <li v-for="c in criterios" :key="c.texto" :class="{ ok: c.ok }"><span>{{ c.texto }}</span><span>{{ c.ok ? '+' + c.pts : '—' }}</span></li>
+            <li v-for="c in criterios" :key="c.texto" class="fio" :class="{ ok: c.ok }"><span>{{ c.texto }}</span><span>{{ c.ok ? '+' + c.pts : '—' }}</span></li>
           </ul>
-          <p class="longo-prazo">As folhosas autóctones só mostram todo o seu valor anos depois: daqui a uma década são as parcelas que menos ardem e mais protegem as vizinhas.</p>
-          <button type="button" class="botao primario" @click="terminar">Ver resultado ({{ r.pontos }} pontos) <ArrowRight aria-hidden="true" /></button>
+          <p class="longo-prazo bilhete bem">As folhosas autóctones só mostram todo o seu valor anos depois: daqui a uma década são as parcelas que menos ardem e mais protegem as vizinhas.</p>
+          <button type="button" class="botao primario seta" @click="terminar">Ver resultado ({{ r.pontos }} pontos)</button>
         </div>
       </aside>
     </div>
@@ -235,100 +255,145 @@ function terminar() {
 </template>
 
 <style scoped>
-.encosta { display: grid; gap: 16px; }
-.estacoes { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; }
-.estacoes li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 99px; background: var(--madeira-2); border: 1px solid var(--madeira-3); color: var(--texto-2); font-weight: 600; }
-.estacoes .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--madeira-3); font-size: .85rem; }
-.estacoes li.feita { color: var(--bom-madeira); }
-.estacoes li.atual { background: var(--lampada); color: var(--madeira); border-color: var(--lampada); }
-.estacoes li.atual .n { background: var(--madeira); color: var(--lampada); }
-.metricas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.metrica { background: var(--madeira-2); border: 1px solid var(--madeira-3); border-radius: var(--raio); padding: 12px 14px; }
-.rotulo { color: var(--texto-2); font-size: .92rem; }
-.valor { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.valor output { font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.valor.pequeno output { font-size: 1.3rem; }
-.apertado { color: var(--mau-madeira); }
-.classe { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.classe::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
-.barra { position: relative; height: 12px; background: var(--madeira-3); border-radius: 3px; margin: 10px 0 6px; }
-.barra span { position: absolute; inset: 0 auto 0 0; background: var(--folhosa); border-radius: 3px; transition: width .6s; }
-.barra i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--lampada); }
+.encosta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 
-.corpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 18px; align-items: start; }
-.carta { padding: 12px; }
-.carta-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.carta-topo .nome { font-family: var(--serif); font-style: italic; }
-.vistas { display: inline-flex; border: 1.5px solid var(--tinta); border-radius: var(--raio); overflow: hidden; }
-.vistas button { min-height: 36px; padding: 0 12px; border: 0; background: transparent; color: var(--tinta); font-weight: 600; cursor: pointer; }
-.vistas button + button { border-left: 1.5px solid var(--tinta); }
-.vistas button.ativa { background: var(--tinta); color: var(--carta); }
-.mapa-encosta { display: block; width: 100%; height: auto; border: 1px solid rgba(35, 50, 31, .5); }
+/* ---------- as estações e as três leituras, na mesma folha ---------- */
+.quadro { padding: 20px 28px 22px; }
+.estacoes { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 0; padding: 0; margin: 0; }
+.estacoes li { display: inline-flex; align-items: center; gap: 10px; font-size: 1.0625rem; font-weight: 600; color: var(--tinta-2); }
+/* o trilho de uma estação para a outra, como no mapa */
+.estacoes li:not(:last-child)::after { content: ""; width: 45px; height: 4px; margin: 0 12px 0 4px; background: repeating-linear-gradient(90deg, #C9B98B 0 11px, transparent 0 17px); }
+.estacoes li.feita:not(:last-child)::after { background: repeating-linear-gradient(90deg, var(--telha-S) 0 11px, transparent 0 17px); }
+.estacoes .n { background: var(--folha-2); color: var(--tinta-2); }
+.estacoes .n svg { width: 20px; height: 20px; }
+.estacoes li.feita .n { background: var(--certo); color: var(--creme); }
+.estacoes li.atual { color: var(--tinta); font-weight: 800; }
+.estacoes li.atual .n { background: var(--giesta); color: var(--tinta); }
+.estacoes li.teste.atual .n { background: var(--telha-S); color: var(--creme); }
+.metricas { display: grid; grid-template-columns: 1.1fr 1fr 1.3fr; gap: 14px 34px; margin-top: 18px; padding-top: 18px; box-shadow: inset 0 2px 0 var(--folha-2); }
+.rotulo { font-weight: 600; color: var(--tinta-2); }
+.valor { display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; }
+.valor output { font-weight: 800; font-size: 2.25rem; line-height: 1.15; }
+.metrica:last-child { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 14px; }
+.metrica:last-child .rotulo { grid-column: 1 / -1; }
+.valor.pequeno output { font-size: 1.625rem; }
+.apertado { color: var(--errado); }
+.classe { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.125rem; }
+.classe::before { content: ""; width: 21px; height: 21px; background: var(--c); clip-path: var(--corte-c); }
+.barra { position: relative; height: 16px; background: var(--folha-2); }
+.barra span { position: absolute; inset: 0 auto 0 0; background: linear-gradient(var(--mata) 62%, var(--verde) 0); transition: width var(--dur-longa) var(--ease-saida); }
+/* a meta */
+.barra i { position: absolute; top: -6px; bottom: -6px; width: 4px; margin-left: -2px; background: var(--tinta); }
+
+/* ---------- o mapa ---------- */
+.corpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 372px); gap: 24px 30px; align-items: start; }
+.carta { padding: 16px 20px 20px; }
+.carta-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px 20px; flex-wrap: wrap; margin-bottom: 14px; }
+.carta-topo .nome { font-size: 1.125rem; font-weight: 600; }
+.carta-topo .nome strong { font-weight: 800; }
+.terreno { --meia: 60px; position: relative; isolation: isolate; user-select: none; }
+.terreno::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--grao-tinta, none) 0 0 / 384px; }
+.mapa-encosta { display: block; width: 100%; height: auto; overflow: hidden; }
+.borda { fill: #C2A567; }
 .parcela { cursor: pointer; outline: none; }
-.parcela .fundo { transition: fill .5s; }
-.parcela .textura { pointer-events: none; }
-.parcela .contorno { fill: none; stroke: #23321F; stroke-width: 1.5; stroke-dasharray: 5 4; }
-.parcela:hover .contorno, .parcela:focus-visible .contorno { stroke-width: 3; stroke-dasharray: none; }
-.parcela.selecionada .contorno { stroke: var(--brasa); stroke-width: 4.5; stroke-dasharray: none; }
-.parcela.arde .fundo { fill: #E2552A; animation: arder .35s ease-in-out infinite alternate; }
-.parcela.ardida .rotulo-parcela, .parcela.ardida .tipo-parcela { fill: #F3EADB; stroke: #2F2926; }
-@keyframes arder { to { fill: #FFB347; } }
-.rotulo-parcela { font: 700 17px var(--serif); fill: var(--tinta); paint-order: stroke; stroke: rgba(227, 230, 211, .9); stroke-width: 4; pointer-events: none; }
-.tipo-parcela { font: 500 13px var(--cond); fill: #33412F; paint-order: stroke; stroke: rgba(227, 230, 211, .9); stroke-width: 3.5; pointer-events: none; }
-.feito { fill: var(--brasa); stroke: #fff; stroke-width: 2; }
-.seta-subida { font: 600 13px var(--cond); fill: #4D5A47; }
-.estrada-txt { font: 600 13px var(--cond); fill: #F3EADB; }
-.legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0; margin: 10px 2px 0; font-size: .85rem; color: var(--tinta); }
-.legenda li { display: inline-flex; align-items: center; gap: 6px; }
-.amostra { width: 16px; height: 16px; border-radius: 2px; border: 1px solid rgba(35, 50, 31, .5); }
+.parcela .fundo { transition: fill var(--dur-media); }
+.realce, .foco { fill: none; stroke-linejoin: round; opacity: 0; pointer-events: none; }
+.realce { stroke: var(--tinta); stroke-width: 6; }
+.foco { stroke: var(--folha-L); stroke-width: 5; }
+.parcela:hover .realce { opacity: .55; }
+.parcela.selecionada .realce { opacity: 1; stroke-width: 13; }
+/* com o teclado: um anel escuro e outro claro, para se ver em qualquer cor */
+.parcela:focus-visible .realce { opacity: 1; stroke-width: 14; }
+.parcela:focus-visible .foco { opacity: 1; }
+.plantas { pointer-events: none; }
+.chama { animation: atear .3s var(--ease-saida); }
+@keyframes atear { from { opacity: 0; } }
 
-.painel { display: grid; gap: 14px; background: var(--madeira-2); border: 1px solid var(--madeira-3); border-radius: var(--raio); padding: 16px; }
-.etiqueta { color: var(--lampada); }
-.estacao-txt p:last-child { font-family: var(--serif); font-size: 1.1rem; margin-top: 4px; }
-.ficha h4 { font-family: var(--serif); font-size: 1.4rem; }
-.ficha .tipo { color: var(--texto-2); margin-top: 4px; }
-.dados { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 0; }
-.dados dt { font-size: .85rem; color: var(--texto-2); }
-.dados dd { margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-.mini { width: 56px; height: 7px; background: var(--madeira-3); border-radius: 2px; overflow: hidden; display: inline-block; }
-.mini span { display: block; height: 100%; background: var(--lampada); }
-.aviso { display: flex; gap: 8px; margin-top: 12px; padding: 8px 10px; border-radius: 6px; background: rgba(217, 72, 28, .16); color: var(--mau-madeira); font-weight: 600; }
-.aviso svg { flex: none; margin-top: 3px; }
-.acoes-parcela { display: grid; gap: 8px; margin-top: 12px; }
-.acao { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--madeira-3); background: var(--madeira); cursor: pointer; }
-.acao:hover:not(:disabled) { border-color: var(--lampada); }
-.acao:disabled { opacity: .5; cursor: not-allowed; }
-.acao svg { color: var(--lampada); }
-.acao-nome { font-weight: 700; }
-.acao-custo { font-weight: 700; font-variant-numeric: tabular-nums; }
-.acao-txt { grid-column: 2 / -1; font-size: .88rem; color: var(--texto-2); }
-.dica, .nota { color: var(--texto-2); }
-.nota { font-size: .9rem; }
-.ultima { font-size: .95rem; padding: 8px 10px; border-radius: 6px; background: rgba(243, 234, 219, .06); }
-.ultima .bem { color: var(--bom-madeira); }
-.ultima .mal { color: var(--mau-madeira); }
+.nomes { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.placa { --cor-placa: var(--folha); position: absolute; isolation: isolate; transform: translate(-50%, -50%); padding: 4px 13px 6px; text-align: center; white-space: nowrap; line-height: 1.18; }
+.placa::before, .placa::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--corte-c); background: var(--cor-placa); }
+.placa::before { background: rgba(18, 47, 55, .38); transform: translate(2px, 4px); }
+.placa.selecionada { --cor-placa: var(--giesta); }
+.placa.queimada { --cor-placa: var(--errado-fundo); }
+.rotulo-parcela { display: block; font-weight: 800; font-size: 1.0625rem; }
+.tipo-parcela { display: block; font-size: var(--t-nota); font-weight: 500; color: var(--tinta-2); }
+.placa.selecionada .tipo-parcela { color: var(--tinta); }
+.placa.queimada .tipo-parcela { color: var(--errado); font-weight: 700; }
+.feito { position: absolute; right: -13px; top: -13px; width: 27px; height: 27px; overflow: visible; animation: selar .22s var(--ease-saida); }
+@keyframes selar { from { transform: scale(1.5); opacity: 0; } }
+.seta-subida { position: absolute; left: 12px; top: 12px; padding: 3px 12px 4px; background: var(--madeira); clip-path: var(--corte-b); color: var(--creme); font-size: var(--t-nota); font-weight: 700; }
+.estrada-txt { position: absolute; right: 16px; bottom: 0; display: flex; align-items: center; font-weight: 700; font-size: 1rem; color: var(--creme); }
+.legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 0; margin: 16px 0 0; }
+.legenda li { display: inline-flex; align-items: center; gap: 9px; font-size: var(--t-rotulo); font-weight: 600; }
+.amostra { width: 32px; height: 37px; flex: none; background: var(--chao); }
+
+/* ---------- a ficha ao lado ---------- */
+.painel { display: grid; gap: 18px; padding: 22px 24px 24px; }
+.painel > *, .ficha, .relatorio { min-width: 0; }
+.estacao-txt p:last-child, .verao p:last-child { margin-top: 4px; font-size: 1.125rem; line-height: 1.45; }
+.ficha { padding-top: 18px; box-shadow: inset 0 2px 0 var(--folha-2); }
+.ficha h4 { font-size: 1.625rem; line-height: 1.1; }
+.ficha .tipo { margin-top: 5px; line-height: 1.42; color: var(--tinta-2); }
+.dados { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; margin: 14px 0 0; }
+.dados dt { font-weight: 600; font-size: var(--t-rotulo); color: var(--tinta-2); }
+.dados dd { margin: 0; display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.25rem; line-height: 1.3; }
+.mini { position: relative; display: inline-block; width: 74px; height: 12px; background: var(--folha-2); }
+.mini span { display: block; height: 100%; background: linear-gradient(var(--colina) 62%, #A8782A 0); transition: width var(--dur-longa) var(--ease-saida); }
+.aviso { display: flex; gap: 9px; margin-top: 16px; padding: 10px 14px 13px; font-weight: 700; line-height: 1.35; }
+.aviso svg { flex: none; margin-top: 2px; color: var(--perigo); }
+.acoes-parcela { display: grid; gap: 11px; margin-top: 18px; }
+.acao { grid-template-columns: 50px 1fr auto; gap: 1px 13px; padding: 9px 15px 11px 0; font-size: 1.0625rem; }
+.acao .letra { grid-row: 1 / 3; align-self: center; }
+.acao .letra svg { width: 21px; height: 21px; stroke-width: 2.6; }
+.acao-nome { font-weight: 800; line-height: 1.25; }
+.acao-custo { font-weight: 800; white-space: nowrap; }
+.acao-txt { grid-column: 2 / -1; font-size: var(--t-nota); line-height: 1.35; color: var(--tinta-2); }
+.dica { font-size: 1.125rem; }
+.nota { font-size: var(--t-nota); color: var(--tinta-2); }
+.ultima { padding: 11px 15px 13px; }
+.ultima .bem { color: var(--certo); }
+.ultima .mal { color: var(--errado); }
 .avancar { width: 100%; }
-.verao p:last-child { font-family: var(--serif); font-size: 1.2rem; margin-top: 6px; }
-.relatorio { display: grid; gap: 12px; }
-.relatorio h4 { font-family: var(--cond); font-weight: 600; color: var(--texto-2); }
-.porque { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: .95rem; }
-.porque li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; }
-.porque li.ardeu svg { color: var(--mau-madeira); }
-.porque li.travou svg { color: var(--bom-madeira); }
+.relatorio { display: grid; gap: 14px; }
+.relatorio .etiqueta { font-weight: 800; font-size: 1.375rem; line-height: 1.15; color: var(--tinta); }
+.relatorio h4 { font-size: 1.1875rem; margin-top: 4px; }
+.porque { list-style: none; padding: 0; margin: 0; display: grid; gap: 11px; }
+.porque li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; line-height: 1.42; }
+.porque li svg { margin-top: 2px; }
+.porque li.ardeu svg { color: var(--perigo); }
+.porque li.travou svg { color: var(--certo); }
 .criterios { list-style: none; padding: 0; margin: 0; }
-.criterios li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--madeira-3); color: var(--texto-2); }
-.criterios li.ok { color: var(--texto); }
-.criterios li.ok span:last-child { color: var(--bom-madeira); font-weight: 700; }
-.longo-prazo { font-family: var(--serif); font-size: 1.05rem; color: var(--texto-2); border-left: 3px solid var(--folhosa); padding-left: 10px; }
+.criterios li { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0 9px; line-height: 1.38; color: var(--tinta-2); }
+.criterios li span:last-child { font-weight: 800; }
+.criterios li.ok { color: var(--tinta); }
+.criterios li.ok span:last-child { color: var(--certo); }
 
-@media (max-width: 980px) {
-  .corpo { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  .metricas { grid-template-columns: 1fr 1fr; }
+/* a ler o relatório do verão, o mapa fica à vista */
+@media (min-width: 1061px) { .carta { position: sticky; top: 18px; } }
+@media (max-width: 1060px) { .corpo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .encosta { gap: 20px; }
+  .quadro { padding: 15px 16px 18px; }
+  .estacoes { gap: 9px 14px; }
+  .estacoes li:not(:last-child)::after { display: none; }
+  .estacoes li { gap: 7px; font-size: 1rem; }
+  .metricas { grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-top: 14px; padding-top: 14px; }
   .metricas .metrica:last-child { grid-column: 1 / -1; }
-  .valor output { font-size: 1.5rem; }
-  .rotulo-parcela { font-size: 26px; stroke-width: 6; }
+  .valor output { font-size: 1.75rem; }
+  .carta { padding: 14px 14px 16px; }
+  .carta-topo .vistas { width: 100%; }
+  .carta-topo .vistas button { flex: 1; }
+  .terreno { --meia: 43px; }
+  .legenda { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; }
+  .legenda li { line-height: 1.15; }
+  .placa { padding: 3px 8px 5px; white-space: normal; width: min-content; line-height: 1.1; }
+  .rotulo-parcela { font-size: var(--t-nota); }
   .tipo-parcela { display: none; }
+  .feito { right: -11px; top: -14px; width: 24px; height: 24px; }
+  .seta-subida { left: 8px; top: 8px; padding: 2px 9px 3px; }
+  .estrada-txt { right: 10px; font-size: var(--t-nota); }
+  .parcela.selecionada .realce, .parcela:focus-visible .realce { stroke-width: 26; }
+  .parcela .foco { stroke-width: 11; }
+  .painel { padding: 18px 18px 22px; }
 }
 </style>

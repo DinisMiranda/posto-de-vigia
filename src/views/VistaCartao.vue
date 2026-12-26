@@ -5,6 +5,12 @@ import { ArrowLeft, Share2, Download, Printer, Phone, Lock } from 'lucide-vue-ne
 import { useVigiaStore } from '../stores/vigia.js';
 import { ZONAS, INSIGNIAS } from '../logica/regras.js';
 import InsigniaArte from '../components/InsigniaArte.vue';
+import TelaImpressa from '../desenho/TelaImpressa.vue';
+import { pintarPosto } from '../desenho/gravura.js';
+import { grao } from '../desenho/texturas.js';
+
+// a gravura numa folha A4: 188 x 62 mm, em píxeis de CSS (ver @media print)
+const PAPEL = [710, 234];
 
 const s = useVigiaStore();
 const estado = ref('');
@@ -46,36 +52,39 @@ function quebrar(ctx, t, largura) {
   return out;
 }
 async function guardar() {
-  await document.fonts?.ready;
-  const W = 1080, pad = 72, c = document.createElement('canvas');
-  const ctx = c.getContext('2d');
-  ctx.font = '500 34px "IBM Plex Sans Condensed", sans-serif';
-  const blocos = abertas.value.map(l => ({ nome: l.nome, linhas: quebrar(ctx, l.dica, W - pad * 2) }));
-  const H = 330 + blocos.reduce((a, b) => a + 70 + b.linhas.length * 46, 0) + 190;
+  const LETRA = '"National Park", "Avenir Next", "Trebuchet MS", sans-serif', letra = (peso, corpo) => { ctx.font = `${peso} ${corpo}px ${LETRA}`; };
+  await Promise.all([500, 600, 700, 800].map(p => document.fonts?.load(`${p} 40px ${LETRA}`))).catch(() => {});
+  const W = 1080, borda = 40, pad = 88, xTexto = pad + 78, largo = W - 2 * borda, gravura = 560, faixa = 272;
+  const c = document.createElement('canvas'), ctx = c.getContext('2d');
+  letra(500, 34);
+  const blocos = abertas.value.map(l => ({ numero: linhas.value.indexOf(l) + 1, nome: l.nome, linhas: quebrar(ctx, l.dica, W - pad - xTexto) }));
+  const lista = borda + gravura + faixa + 96, H = lista + blocos.reduce((a, b) => a + 92 + b.linhas.length * 46, 0) + 156;
   c.width = W; c.height = H;
-  ctx.fillStyle = '#E3E6D3'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#D9481C'; ctx.fillRect(0, 0, W, 18);
-  ctx.fillStyle = '#23321F';
-  ctx.font = '700 30px "IBM Plex Sans Condensed", sans-serif';
-  ctx.fillText('POSTO DE VIGIA · PARQUE NATURAL DA SERRA DA ESTRELA', pad, 100);
-  ctx.font = '700 84px "Zilla Slab", Georgia, serif';
-  ctx.fillText('O que fazer', pad, 200);
-  ctx.font = 'italic 400 34px "Zilla Slab", Georgia, serif';
-  ctx.fillStyle = '#4D5A47';
-  ctx.fillText('para evitar incêndios florestais', pad, 252);
-  let y = 330;
+  const escrever = (t, x, y, peso, corpo, cor) => { letra(peso, corpo); ctx.fillStyle = cor; ctx.fillText(t, x, y); };
+
+  // o papel, a gravura e a faixa do título
+  ctx.fillStyle = '#F3E8CB'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.beginPath(); ctx.rect(borda, borda, largo, gravura); ctx.clip(); ctx.translate(borda, borda); pintarPosto(ctx, largo, gravura); ctx.restore();
+  let y = borda + gravura;
+  ctx.fillStyle = '#234E4C'; ctx.fillRect(borda, y, largo, faixa);
+  escrever('Posto de Vigia · Parque Natural da Serra da Estrela', pad, y + 62, 600, 29, '#D5DCBB');
+  letra(800, 100); const corpo = Math.min(136, 100 * (W - 2 * pad) / ctx.measureText('O QUE FAZER').width);
+  escrever('O QUE FAZER', pad - corpo * 0.05, y + 182, 800, corpo, '#F7ECD0');
+  escrever('para evitar incêndios florestais', pad, y + 236, 600, 37, '#F2C230');
+
+  y = lista;
   for (const b of blocos) {
-    ctx.fillStyle = '#23321F';
-    ctx.font = '700 40px "Zilla Slab", Georgia, serif';
-    ctx.fillText(b.nome, pad, y);
-    ctx.font = '500 34px "IBM Plex Sans Condensed", sans-serif';
-    b.linhas.forEach((l, i) => ctx.fillText(l, pad, y + 50 + i * 46));
-    y += 70 + b.linhas.length * 46 + 20;
+    ctx.fillStyle = '#F2C230'; ctx.beginPath(); ctx.arc(pad + 27, y - 13, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.textAlign = 'center'; escrever(String(b.numero), pad + 27, y - 2, 800, 31, '#122F37'); ctx.textAlign = 'left';
+    escrever(b.nome, xTexto, y, 800, 41, '#122F37');
+    b.linhas.forEach((l, k) => escrever(l, xTexto, y + 51 + k * 46, 500, 34, '#122F37'));
+    y += 92 + b.linhas.length * 46;
   }
-  ctx.fillStyle = '#D9481C'; ctx.fillRect(pad, y, W - pad * 2, 110);
-  ctx.fillStyle = '#FFF6EC';
-  ctx.font = '700 44px "IBM Plex Sans Condensed", sans-serif';
-  ctx.fillText('Vês fumo? Liga 112 (ou 117)', pad + 30, y + 70);
+  ctx.fillStyle = '#9E3429'; ctx.fillRect(borda, y - 20, largo, 136);
+  escrever('Vês fumo? Liga 112 (ou 117)', pad, y + 65, 800, 50, '#F7ECD0');
+  const tinta = await grao();
+  if (tinta) { ctx.fillStyle = ctx.createPattern(tinta, 'repeat'); ctx.fillRect(0, 0, W, H); }
+
   const a = document.createElement('a');
   a.download = 'o-que-fazer-posto-de-vigia.png';
   a.href = c.toDataURL('image/png');
@@ -89,7 +98,7 @@ function imprimir() { s.registarCartao('impresso'); print(); }
 <template>
   <div class="vista-cartao">
     <RouterLink class="voltar" :to="{ name: 'mapa' }"><ArrowLeft aria-hidden="true" /> Voltar ao mapa</RouterLink>
-    <div class="cabecalho-vista">
+    <div class="cabecalho-vista tabuleta">
       <div>
         <h2>O teu cartão</h2>
         <p class="lead">Tudo o que aprendeste, numa só página. Guarda-o ou partilha-o com quem vai contigo ao parque.</p>
@@ -98,9 +107,12 @@ function imprimir() { s.registarCartao('impresso'); print(); }
 
     <article class="cartao papel" aria-labelledby="cartao-titulo">
       <header>
-        <p class="cartao-marca">Posto de Vigia · Parque Natural da Serra da Estrela</p>
-        <h3 id="cartao-titulo">O que fazer</h3>
-        <p class="sub">para evitar incêndios florestais</p>
+        <TelaImpressa class="gravura" :pintar="pintarPosto" :papel="PAPEL" />
+        <div class="faixa">
+          <p class="cartao-marca">Posto de Vigia · Parque Natural da Serra da Estrela</p>
+          <h3 id="cartao-titulo">O que fazer</h3>
+          <p class="sub">para evitar incêndios florestais</p>
+        </div>
       </header>
       <ol>
         <li v-for="l in linhas" :key="l.id" :class="{ fechada: !l.aberta }">
@@ -113,51 +125,88 @@ function imprimir() { s.registarCartao('impresso'); print(); }
       <footer>
         <p>{{ s.nivelAtual.nome }} · {{ s.pontosVigilancia }} pontos de Vigilância</p>
         <ul class="insignias">
-          <li v-for="i in INSIGNIAS" :key="i.id" :title="i.nome"><InsigniaArte :id="i.id" :ganha="s.insignias.includes(i.id)" /></li>
+          <li v-for="i in INSIGNIAS" :key="i.id" :title="i.nome"><InsigniaArte :id="i.id" sobre="papel" :ganha="s.insignias.includes(i.id)" /></li>
         </ul>
       </footer>
     </article>
 
     <div class="acoes">
       <button type="button" class="botao primario" :disabled="!abertas.length" @click="partilhar"><Share2 aria-hidden="true" /> Partilhar</button>
-      <button type="button" class="botao secundario" :disabled="!abertas.length" @click="guardar"><Download aria-hidden="true" /> Guardar imagem</button>
-      <button type="button" class="botao secundario" @click="imprimir"><Printer aria-hidden="true" /> Imprimir</button>
+      <button type="button" class="botao" :disabled="!abertas.length" @click="guardar"><Download aria-hidden="true" /> Guardar imagem</button>
+      <button type="button" class="botao" @click="imprimir"><Printer aria-hidden="true" /> Imprimir</button>
     </div>
-    <p class="estado" role="status">{{ estado }}</p>
+    <p class="estado" role="status"><span v-if="estado" class="bilhete bem">{{ estado }}</span></p>
   </div>
 </template>
 
 <style scoped>
-.vista-cartao { max-width: 720px; margin: 0 auto; }
-.cartao { padding: 0 0 22px; overflow: hidden; border-top: 10px solid var(--brasa); }
-.cartao header { padding: 24px 28px 8px; }
-.cartao-marca { font-size: var(--t-rotulo); font-weight: 600; color: #4D5A47; }
-.cartao h3 { font-size: 3rem; line-height: 1; margin-top: 8px; }
-.sub { font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: #4D5A47; }
-ol { list-style: none; padding: 0 28px; margin: 14px 0 0; display: grid; gap: 14px; counter-reset: dica; }
-li { counter-increment: dica; display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; padding-top: 14px; border-top: 1px dashed rgba(35, 50, 31, .3); }
-li::before { content: counter(dica); grid-row: span 2; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--tinta); color: var(--carta); font-weight: 700; }
-li.fechada::before { background: rgba(35, 50, 31, .25); }
-h4 { font-family: var(--serif); font-size: 1.3rem; }
-li p { font-size: 1.05rem; margin-top: 2px; }
-.por-descobrir { display: inline-flex; align-items: center; gap: 6px; color: #6E7468; }
-.sos { display: flex; align-items: center; gap: 10px; margin: 20px 28px 0; padding: 14px 16px; border-radius: 8px; background: var(--brasa); color: #FFF6EC; font-size: 1.1rem; }
-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 18px 28px 0; color: #4D5A47; font-weight: 600; }
-.insignias { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0; }
-.insignias li { display: block; width: 40px; padding: 0; border: 0; }
-.insignias li::before { display: none; }
-.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-.estado { margin-top: 10px; color: var(--bom-madeira); min-height: 1.5em; }
+.vista-cartao { max-width: 780px; margin: 0 auto; }
+/* um cartaz: a gravura em cima, a faixa com o título e, por baixo, o que há a fazer */
+.cartao { --cai: 7px; padding: 16px 16px 26px; }
+header { position: relative; }
+header::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--grao-tinta, none) 0 0 / 384px; }
+.gravura { width: 100%; height: clamp(196px, 46vw, 372px); }
+.faixa { padding: 20px 28px 26px; background: var(--verde); color: var(--creme); }
+.cartao-marca { font-weight: 600; line-height: 1.35; color: #D5DCBB; }
+.cartao h3 { margin: 4px 0 2px -.04em; font-size: clamp(2.6rem, 1.2rem + 6.2vw, 5rem); line-height: 1.05; text-transform: uppercase; }
+.sub { font-size: 1.375rem; font-weight: 600; line-height: 1.3; color: var(--giesta); }
+ol { list-style: none; padding: 0 28px; margin: 12px 0 0; counter-reset: dica; }
+ol li { counter-increment: dica; display: grid; grid-template-columns: 40px 1fr; column-gap: 16px; padding: 18px 0 19px; }
+ol li:not(:last-child) { box-shadow: inset 0 -2px 0 var(--folha-2); }
+/* o número na bola amarela; sem tinta enquanto a zona está por concluir */
+ol li::before { content: counter(dica); grid-row: span 2; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--giesta); font-weight: 800; font-size: 1.25rem; line-height: 1; }
+li.fechada::before { background: var(--folha-2); color: var(--tinta-2); }
+h4 { font-size: 1.4375rem; line-height: 1.2; padding-top: 5px; }
+li.fechada h4 { color: var(--tinta-2); }
+ol li p { grid-column: 2; font-size: 1.125rem; line-height: 1.45; margin-top: 3px; text-wrap: pretty; }
+.por-descobrir { display: inline-flex; align-items: center; gap: 8px; color: var(--tinta-2); }
+.sos { display: flex; align-items: center; gap: 13px; margin: 8px 0 0; padding: 17px 28px 19px; font-size: 1.25rem; font-weight: 600; line-height: 1.4; color: var(--creme); background: var(--grao-tinta, none) 0 0 / 384px, var(--telha-S); }
+.sos strong { font-weight: 800; font-size: 1.5rem; line-height: 1; }
+.sos svg { flex: none; width: 1.5em; height: 1.5em; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; padding: 0 28px; font-weight: 700; }
+.insignias { list-style: none; display: flex; gap: 10px; padding: 0; margin: 0; }
+.insignias li { width: 50px; }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 28px; }
+.estado { margin-top: 14px; min-height: 3.4rem; }
+.estado .bilhete { display: inline-block; font-weight: 700; }
+@media (max-width: 560px) {
+  .cartao { padding: 10px 10px 20px; }
+  .faixa { padding: 15px 16px 19px; }
+  .sub { font-size: 1.1875rem; }
+  ol, footer { padding-inline: 14px; }
+  ol li { column-gap: 13px; }
+  .sos { padding: 14px 16px 16px; font-size: 1.125rem; }
+}
 
+/* no papel verdadeiro não se imprime papel: fundo branco, sem sombra */
 @media print {
   .voltar, .cabecalho-vista, .acoes, .estado { display: none; }
+  .vista-cartao { max-width: none; }
+  .cartao { padding: 0; }
+  .cartao::before, .cartao::after { display: none; }
+  /* tudo numa folha A4: em pontos, para não depender do tamanho da letra do ecrã */
+  .gravura { height: 6.2cm; }
+  .faixa { padding: 10pt 18pt 13pt; }
+  .cartao h3 { font-size: 40pt; }
+  .sub { font-size: 15pt; }
+  ol { margin-top: 4pt; padding: 0 18pt; }
+  ol li { padding: 9pt 0 10pt; }
+  h4 { font-size: 15pt; }
+  ol li p { font-size: 12pt; line-height: 1.4; }
+  .sos { margin-top: 4pt; padding: 10pt 18pt 11pt; font-size: 14pt; }
+  footer { margin-top: 11pt; padding: 0 18pt; }
+  ol li, .sos, footer { break-inside: avoid; }
+  .cartao, .cartao * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 </style>
 
 <style>
 /* ao imprimir o cartão, só o cartão */
 @media print {
-  #historia, .saltar, .janelas, .instrumentos, .rodape { display: none !important; }
-  body, #posto { background: #fff !important; }
+  @page { size: A4; margin: 11mm; }
+  #historia, .saltar, .indicador-scroll, .janelas, .instrumentos, .rodape { display: none !important; }
+  html, body, #posto { background: #fff !important; min-height: 0 !important; }
+  #posto { padding: 0 !important; }
+  #posto > * { margin-bottom: 0 !important; }
 }
 </style>

@@ -1,207 +1,249 @@
 /* Posto de Vigia
-   Cores tiradas do próprio tema: pinho, papel da carta militar, madeira da cabine,
-   a brasa do fogo e a luz do candeeiro. */
+   Um cartaz de parque natural: tintas lisas, formas cortadas à faca, luz de um lado e sombra do
+   outro, e nenhum contorno. Os títulos são tabuletas de madeira, os botões que levam a algum
+   sítio são setas de trilho, e tudo o que se lê está em papel. O grão vem de desenho/texturas.js. */
 :root {
-  --pinho: #1F3A2E;
-  --carta: #E3E6D3;
-  --tinta: #23321F;
-  --madeira: #2E2119;
-  --madeira-2: #3A2A1F;
-  --madeira-3: #56402F;
-  --brasa: #D9481C;
-  --brasa-escura: #B93A14;
-  --lampada: #F0B43C;
-  --eucalipto: #6F9A8D;
-  --folhosa: #8CBF68;
-  --texto: #F3EADB;
-  --texto-2: #D2C3AC;
-  --bom-papel: #2D6A27;
-  --mau-papel: #A8331A;
-  --bom-madeira: #A6D685;
-  --mau-madeira: #FF9E7D;
+  /* ---------- tintas (L apanha a luz, S está à sombra) ---------- */
+  --tinta: #122F37; --tinta-2: #48574F;              /* texto e texto secundário: 11:1 e 6:1 na folha */
+  --folha: #F3E8CB; --folha-L: #FBF4DF; --folha-2: #E5D8B2; --folha-S: #CDBD90;
+  --giesta: #F2C230; --giesta-L: #F9D565; --giesta-S: #C08A1B;
+  --verde: #234E4C; --verde-L: #3F6E6E; --verde-S: #183B3E;
+  --madeira: #7A4A33; --madeira-L: #96623F; --madeira-S: #56321F;
+  --telha: #D04A2F; --telha-S: #9E3429;
+  --mata: #4F8262; --monte: #8FA978; --vale: #C6B765; --colina: #DDAE4B;
+  --ceu: #4F8D92; --ceu-L: #8DB8A9; --agua: #5E9A9C;
+  --parede: #C3CDA9; --parede-2: #BBC6A1; --parede-junta: #A5B38D; --parede-S: #9FAE8C;
 
-  --serif: 'Zilla Slab', Rockwell, 'Roboto Slab', Georgia, serif;
-  --cond: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
-  /* leituras de instrumentos (hora, humidade, pontos) */
-  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  /* notas à mão no caderno de campo */
-  --mao: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+  /* ---------- papéis de cada cor na interface ---------- */
+  --certo: #2F5D45; --certo-fundo: #D3DAB0;
+  --errado: #7C3D1B; --errado-fundo: #EDCFA0;
+  --perigo: var(--telha-S);        /* só perigo e alerta */
+  --foco: var(--tinta);
+
+  /* ---------- letras ---------- */
+  --letra: 'National Park', 'Avenir Next', 'Trebuchet MS', sans-serif;
+  --creme: #F7ECD0; --gutter-cena: clamp(16px, 2.8vw, 40px);
+  /* 15 px é o mínimo para rótulos e notas; o texto corrido anda entre 17 e 20 */
+  --t-nota: .9375rem; --t-rotulo: 1rem; --t-md: 1.0625rem; --t-lg: 1.1875rem; --t-xl: 1.5rem;
+  --t-2xl: clamp(1.6rem, 1.3rem + 1.1vw, 2.05rem);
+  --t-3xl: clamp(1.9rem, 1.3rem + 2.3vw, 3.1rem);
+
+  /* ---------- medidas ---------- */
   --gutter: clamp(16px, 3vw, 40px);
+  --tabua: 96px;                   /* largura de cada tábua da parede, igual à de cena/interior.js */
+  --fundo-botao: 4px;              /* a grossura das tabuletas, que é quanto afundam */
 
-  /* superfícies */
-  --papel: #EDE6D2;
-  --papel-2: #E3DAC2;
-  --papel-linha: rgba(63, 94, 140, .22);
-  --papel-margem: rgba(196, 70, 48, .45);
-  --lapis: #3B3A3A;
-  --carimbo: #A83A26;
-  --fita: rgba(232, 214, 160, .78);
-  --latao: #B98A3E;
-  --latao-claro: #E6C27A;
-  --vidro: rgba(255, 255, 255, .08);
+  /* ---------- a faca: lados quase direitos e cantos quase certos ---------- */
+  --corte-a: polygon(0 2px, 38% 0, 100% 3px, calc(100% - 2px) 46%, 100% calc(100% - 1px), 57% 100%, 2px calc(100% - 3px), 0 61%);
+  --corte-b: polygon(2px 0, 61% 2px, 100% 0, 100% 52%, calc(100% - 3px) 100%, 44% calc(100% - 2px), 0 100%, 1px 37%);
+  --corte-c: polygon(0 0, 47% 1px, calc(100% - 2px) 0, 100% 43%, calc(100% - 1px) calc(100% - 2px), 63% 100%, 1px calc(100% - 1px), 2px 55%);
+  /* tabuleta de cantos chanfrados, e setas de trilho para a frente e para trás */
+  --chanfro: polygon(11px 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 11px 100%, 0 calc(100% - 11px), 0 11px);
+  --seta-dir: polygon(0 0, calc(100% - 17px) 0, 100% 50%, calc(100% - 17px) 100%, 0 100%);
+  --seta-esq: polygon(17px 0, 100% 0, 100% 100%, 17px 100%, 0 50%);
 
-  /* raios */
-  --raio-xs: 2px;
-  --raio: 6px;
-  --raio-lg: 12px;
-  --raio-pilula: 999px;
-
-  /* espaçamentos (escala de 4) */
-  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px; --e-8: 64px;
-
-  /* escala tipográfica (razão 1.2, fluida nos títulos) */
-  --t-xs: .875rem;
-  /* rótulos e legendas a 15 px; 14 px é o mínimo absoluto (só metadados) */
-  --t-rotulo: .9375rem; --t-nota: .875rem; --t-sm: .9rem; --t-md: 1.0625rem; --t-lg: 1.25rem; --t-xl: 1.5rem;
-  --t-2xl: clamp(1.75rem, 1.4rem + 1.2vw, 2.2rem);
-  --t-3xl: clamp(2.1rem, 1.6rem + 2vw, 2.9rem);
-
-  /* sombras: papel pousado na mesa, objetos de metal, brilho do candeeiro */
-  --sombra-papel: 0 1px 2px rgba(0, 0, 0, .25), 0 18px 32px -18px rgba(0, 0, 0, .6);
-  --sombra-papel-alta: 0 2px 3px rgba(0, 0, 0, .2), 0 28px 50px -18px rgba(0, 0, 0, .6);
-  --sombra-metal: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -1px 0 rgba(0, 0, 0, .35), 0 6px 18px -8px rgba(0, 0, 0, .7);
-  --brilho-candeeiro: 0 0 0 1px rgba(240, 180, 60, .25), 0 0 24px -4px rgba(240, 180, 60, .45);
-
-  /* movimento */
+  /* ---------- movimento: papel que assenta, tabuleta que cede ---------- */
   --ease-saida: cubic-bezier(.2, .8, .2, 1);
-  --ease-mola: cubic-bezier(.3, 1.4, .5, 1);
-  --ease-entrada: cubic-bezier(.6, 0, .8, .2);
-  --dur-curta: .16s; --dur-media: .32s; --dur-longa: .7s;
+  --ease-mola: cubic-bezier(.3, 1.3, .5, 1);
+  --dur-curta: .14s; --dur-media: .26s; --dur-longa: .6s;
 
-  /* texturas desenhadas aqui (sem imagens externas) */
-  --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --fibras: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
-  --veios: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .18' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .06 0 0 0 0 .03 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--madeira);
-  color: var(--texto);
-  font-family: var(--cond);
+  background: var(--parede);
+  color: var(--tinta);
+  font-family: var(--letra);
   font-size: 1.0625rem;
   line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-h1, h2, h3, h4 { font-family: var(--serif); font-weight: 700; line-height: 1.1; margin: 0; }
+h1, h2, h3, h4 { font-family: var(--letra); font-weight: 800; line-height: 1.14; margin: 0; }
 p { margin: 0; }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--lampada); outline-offset: 3px; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-[data-lucide], svg.lucide { width: 1.15em; height: 1.15em; flex: none; stroke-width: 2; }
+[data-lucide], svg.lucide { width: 1.2em; height: 1.2em; flex: none; stroke-width: 2.4; }
 
-/* ================= Peças comuns ================= */
-a { color: var(--lampada); }
-.botao {
-  position: relative;
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2);
-  min-height: 46px; padding: 0 20px;
-  border-radius: var(--raio); border: 1.5px solid transparent;
-  font-weight: 600; font-size: 1rem; text-decoration: none; cursor: pointer;
-  transition: background-color var(--dur-curta), border-color var(--dur-curta), transform var(--dur-curta) var(--ease-saida), box-shadow var(--dur-media), opacity var(--dur-curta);
-}
-.botao:hover:not(:disabled) { transform: translateY(-1px); }
-.botao:active:not(:disabled) { transform: translateY(1px) scale(.985); }
-.botao:disabled { opacity: .45; cursor: not-allowed; transform: none; }
-.botao svg { transition: transform var(--dur-media) var(--ease-mola); }
-.botao:hover:not(:disabled) svg:last-child { transform: translateX(3px); }
-.botao.primario {
-  /* brasa um pouco mais escura que a marca, para o texto claro passar AA (≥ 4.5:1) em todo o botão */
-  background: #B93A14;
-  color: #FFF6EC;
-}
-.botao.primario:hover:not(:disabled) { background: #A23210; }
-.botao.secundario { background: rgba(243, 234, 219, .03); color: var(--texto); border-color: var(--madeira-3); }
-.botao.secundario:hover:not(:disabled) { background: var(--madeira-3); border-color: #6E5440; }
-.botao.no-papel { color: var(--tinta); border-color: rgba(35, 50, 31, .45); background: rgba(255, 255, 255, .25); }
-.botao.no-papel:hover:not(:disabled) { background: rgba(255, 255, 255, .55); }
-.botao.pequeno { min-height: 38px; padding: 0 14px; font-size: .95rem; }
-
-/* papel: a carta militar, as fichas e o caderno de campo */
+/* ================= Folhas de papel ================= */
+/* A folha (::after) está presa à parede e faz-lhe sombra (::before), as duas com o mesmo corte. */
 .papel {
-  background-color: var(--papel);
-  background-image: var(--fibras), linear-gradient(170deg, rgba(255, 255, 255, .35), transparent 40%, rgba(120, 90, 40, .06));
+  --corte: var(--corte-a); --cor-papel: var(--folha); --cai: 6px;
+  position: relative; isolation: isolate;
   color: var(--tinta);
-  border-radius: var(--raio-xs);
-  box-shadow: var(--sombra-papel);
 }
-.papel .muted { color: #4D5A47; }
+.papel::before, .papel::after { content: ""; position: absolute; inset: 0; pointer-events: none; clip-path: var(--corte); }
+.papel::after { z-index: -1; background: var(--grao-tinta, none) 0 0 / 384px, var(--cor-papel); }
+.papel::before { z-index: -2; background: var(--parede-S); transform: translate(var(--cai), calc(var(--cai) + 1px)); }
+.papel:nth-child(even) { --corte: var(--corte-b); }
+.muted { color: var(--tinta-2); }
+/* linha que separa: uma tira de tinta mais escura, não um risco */
+.fio { box-shadow: inset 0 -2px 0 var(--folha-2); }
 
-.etiqueta {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: var(--t-rotulo); font-weight: 600;
+/* ================= Tabuletas ================= */
+/* Chapa ou madeira pintada, de cantos chanfrados, com um filete por dentro. */
+.tabuleta {
+  --chapa: var(--verde); --filete: var(--verde-L); --foco: var(--folha);
+  position: relative; isolation: isolate;
+  color: var(--folha);
 }
-.leitura { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.cabecalho-vista h2 { text-wrap: balance; }
-.cabecalho-vista { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 22px; }
-.cabecalho-vista h2 { font-size: var(--t-3xl); }
-.cabecalho-vista .lead { font-family: var(--serif); font-size: 1.2rem; color: var(--texto-2); margin-top: 6px; max-width: 60ch; }
-.voltar { display: inline-flex; align-items: center; gap: 6px; color: var(--texto-2); text-decoration: none; font-weight: 600; margin-bottom: 14px; }
-.voltar:hover { color: var(--texto); }
+.tabuleta::before, .tabuleta::after { content: ""; position: absolute; pointer-events: none; clip-path: var(--chanfro); }
+.tabuleta::before { inset: 0; z-index: -2; background: var(--grao-tinta, none) 0 0 / 384px, var(--chapa); }
+.tabuleta::after {
+  inset: 7px; z-index: -1; background: var(--filete);
+  /* um anel: o chanfro por fora e o mesmo chanfro, 2 px para dentro */
+  clip-path: polygon(evenodd,
+    8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px, 8px 0,
+    8.8px 2px, 2px 8.8px, 2px calc(100% - 8.8px), 8.8px calc(100% - 2px), calc(100% - 8.8px) calc(100% - 2px), calc(100% - 2px) calc(100% - 8.8px), calc(100% - 2px) 8.8px, calc(100% - 8.8px) 2px, 8.8px 2px);
+}
+
+/* ================= Botões ================= */
+/* Uma tabuleta pequena: a face (::after) à frente da grossura (::before), e cede ao carregar. */
+.botao {
+  --face: var(--folha); --lado: var(--folha-S); --forma: none;
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 48px; padding: 6px 20px; margin-bottom: var(--fundo-botao);
+  border: 0; background: none; color: var(--tinta);
+  font-family: var(--letra); font-weight: 700; font-size: 1.0625rem; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer;
+  transition: transform var(--dur-curta) var(--ease-saida);
+}
+.botao::before, .botao::after { content: ""; position: absolute; inset: 0; pointer-events: none; clip-path: var(--forma); }
+.botao::after { z-index: -1; background: var(--grao-tinta, none) 0 0 / 384px, var(--face); transition: background-color var(--dur-curta); }
+.botao::before { z-index: -2; background: var(--lado); transform: translateY(var(--fundo-botao)); transition: transform var(--dur-curta) var(--ease-saida); }
+.botao:hover:not(:disabled) { --face: var(--folha-L); }
+.botao.primario { --face: var(--giesta); --lado: var(--giesta-S); font-weight: 800; }
+.botao.primario:hover:not(:disabled) { --face: var(--giesta-L); }
+/* dentro de uma folha, o botão secundário tem de se ver em cima dela */
+:is(.papel, .caderno-campo) .botao:not(.primario) { --face: var(--folha-2); --lado: var(--folha-S); }
+:is(.papel, .caderno-campo) .botao:not(.primario):hover:not(:disabled) { --face: #EDE2C1; }
+.botao:active:not(:disabled) { transform: translateY(var(--fundo-botao)); transition-duration: .05s; }
+.botao:active:not(:disabled)::before { transform: none; transition-duration: .05s; }
+.botao:disabled, :is(.papel, .caderno-campo) .botao:disabled { --face: var(--folha-2); color: var(--tinta-2); cursor: not-allowed; }
+.botao:disabled::before { display: none; }
+.botao:focus-visible { outline-offset: 5px; }
+.botao.pequeno { min-height: 44px; padding: 4px 16px; font-size: 1rem; }
+/* o que leva a outro sítio tem a forma das setas dos trilhos */
+.botao.seta { --forma: var(--seta-dir); padding: 6px 34px 6px 20px; }
+.botao.seta.pequeno { padding: 4px 30px 4px 16px; }
+/* botão que fica disponível: um só sinal, sem movimento contínuo */
+.botao.primario.vivo { animation: acordar .34s var(--ease-mola); }
+@keyframes acordar { from { transform: translateX(-7px); } }
+
+/* a seta de madeira que leva para trás */
+.voltar {
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; gap: 9px;
+  min-height: 44px; padding: 4px 18px 5px 30px; margin-bottom: 18px;
+  color: var(--creme); font-weight: 700; text-decoration: none;
+}
+.voltar::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--grao-tinta, none) 0 0 / 384px, var(--madeira); clip-path: var(--seta-esq); transition: background-color var(--dur-curta); }
+.voltar:hover::after { background-color: var(--madeira-L); }
+.voltar svg { display: none; }
+
+/* rótulo pequeno em cima de um título */
+.etiqueta { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-rotulo); font-weight: 700; color: var(--tinta-2); }
+/* papelinho: uma tira de papel com um dado ou um estado */
+.papelinho { --cor-papel: var(--folha); display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 5px 16px; background: var(--grao-tinta, none) 0 0 / 384px, var(--cor-papel); clip-path: var(--corte-c); font-weight: 700; }
+/* cortado à faca, o contorno do teclado não se via: vai por dentro */
+button.papelinho:focus-visible { outline: 0; box-shadow: inset 0 0 0 4px var(--foco); }
+button.papelinho.ativo:focus-visible { box-shadow: inset 0 0 0 4px var(--giesta); }
+/* bilhete: um bocado de papel de outra cor em cima da folha */
+.bilhete { --cor-papel: var(--folha-L); padding: 14px 18px 16px; background: var(--grao-tinta, none) 0 0 / 384px, var(--cor-papel); clip-path: var(--corte-b); }
+.bilhete.bem { --cor-papel: var(--certo-fundo); }
+.bilhete.mal { --cor-papel: var(--errado-fundo); }
+.bilhete.pista { --cor-papel: #F7DB86; display: flex; gap: 11px; }
+.bilhete.pista svg { flex: none; margin-top: 3px; }
+
+/* comutador: duas tábuas na mesma peça, a escolhida pintada */
+.vistas { display: inline-flex; background: var(--folha-2); clip-path: var(--corte-c); }
+.vistas button { min-height: 44px; min-width: 84px; padding: 0 18px; border: 0; background: none; cursor: pointer; font-weight: 600; font-size: 1.0625rem; color: var(--tinta-2); }
+.vistas button:hover { color: var(--tinta); background: rgba(251, 244, 223, .55); }
+.vistas button.ativa { background: var(--verde); color: var(--folha); font-weight: 700; }
+.vistas button:focus-visible { outline-offset: -5px; }
+.vistas button.ativa:focus-visible { outline-color: var(--folha); }
+
+/* número numa bolacha amarela, para passos e listas por ordem */
+.bola { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--giesta); color: var(--tinta); font-size: 1.125rem; font-weight: 800; line-height: 1; }
+
+/* a letra não tem algarismos de largura fixa, por isso <NumeroFixo> dá uma casa a cada um */
+.casa { display: inline-block; width: .67em; text-align: center; }
+
+/* ================= Respostas ================= */
+/* cada opção é uma tábua clara com a letra pintada na ponta */
+.opcoes { border: 0; padding: 0; margin: 0; display: grid; gap: 12px; }
+.opcao {
+  --face: var(--folha-L); --lado: var(--folha-S); --ponta: var(--giesta); --altura: 3px;
+  position: relative; isolation: isolate;
+  display: grid; grid-template-columns: 50px 1fr auto; gap: 16px; align-items: center;
+  width: 100%; min-height: 58px; padding: 9px 18px 9px 0; margin-bottom: var(--altura); text-align: left;
+  border: 0; background: none; font-size: 1.125rem; line-height: 1.36; font-weight: 500; cursor: pointer;
+  transition: transform var(--dur-curta) var(--ease-saida);
+}
+.opcao::before, .opcao::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+/* a ponta pintada faz parte da tábua: vai de cima a baixo, seja qual for a altura do texto */
+.opcao::after { z-index: -1; background: var(--grao-tinta, none) 0 0 / 384px, linear-gradient(var(--ponta), var(--ponta)) left / 50px 100% no-repeat, var(--face); transition: background-color var(--dur-curta); }
+.opcao::before { z-index: -2; background: var(--lado); transform: translateY(var(--altura)); transition: transform var(--dur-curta) var(--ease-saida); }
+.opcao:hover:not(:disabled) { --face: #FFFBF0; --ponta: var(--giesta-L); }
+.opcao:active:not(:disabled) { transform: translateY(var(--altura)); transition-duration: .05s; }
+.opcao:active::before, .opcoes:disabled .opcao::before, .opcao:disabled::before { transform: none; }
+.opcoes:disabled .opcao, .opcao:disabled { cursor: default; }
+.letra { display: grid; place-items: center; width: 50px; font-size: 1.3125rem; font-weight: 800; line-height: 1; color: var(--tinta); }
+.opcao.escolhida, .opcao.escolhida:hover:not(:disabled) { --face: #F9DE8B; font-weight: 700; }
+/* o que já não se pode escolher perde a tinta da ponta */
+.opcoes:disabled .opcao:not(.certa, .errada, .escolhida), .opcao:disabled:not(.certa, .errada, .escolhida) { --face: var(--folha-2); --ponta: #D8CA9F; color: var(--tinta-2); }
+.opcoes:disabled .opcao:not(.certa, .errada, .escolhida) .letra, .opcao:disabled:not(.certa, .errada, .escolhida) .letra { color: var(--tinta-2); }
+
+/* ================= Cabeçalho das vistas ================= */
+/* a tabuleta de madeira à entrada de cada sítio */
+.cabecalho-vista {
+  --chapa: var(--madeira); --filete: #A97A55;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px;
+  margin-bottom: 30px; padding: 26px 34px 30px;
+}
+.cabecalho-vista > :first-child { flex: 1 1 320px; min-width: 0; }
+.cabecalho-vista .etiqueta { color: #F0D9A4; }
+.cabecalho-vista h2 { margin: 7px 0 10px; font-size: var(--t-3xl); font-weight: 700; line-height: 1.07; text-transform: uppercase; color: var(--creme); text-wrap: balance; }
+.cabecalho-vista h2:last-child { margin-bottom: 0; }
+.cabecalho-vista .lead { font-size: 1.1875rem; line-height: 1.45; max-width: 60ch; text-wrap: pretty; }
+
+/* ================= Caderno de campo do vigia ================= */
+/* o maço de folhas onde se responde, preso em cima por uma régua de madeira */
+.caderno-campo {
+  --corte: polygon(0 0, 100% 0, 100% 46%, calc(100% - 2px) 100%, 57% calc(100% - 2px), 1px 100%, 0 61%);
+  position: relative; isolation: isolate; color: var(--tinta);
+  padding: 44px 34px 32px;
+}
+.caderno-campo::before, .caderno-campo::after { content: ""; position: absolute; inset: 0; pointer-events: none; clip-path: var(--corte); }
+.caderno-campo::after { z-index: -1; background: var(--grao-tinta, none) 0 0 / 384px, linear-gradient(var(--verde) 14px, var(--verde-S) 0 18px, transparent 0), var(--folha); }
+.caderno-campo::before { z-index: -2; background: var(--parede-S); transform: translate(6px, 7px); }
+.fita { display: none; }
+/* o selo dos pontos ganhos, com o amarelo que os pontos têm no painel */
+.carimbo {
+  position: absolute; top: 40px; right: 30px; z-index: 1; pointer-events: none;
+  display: grid; place-content: center; justify-items: center;
+  width: 112px; height: 112px; border-radius: 50%;
+  padding: 0 20px; background: var(--giesta); color: var(--tinta);
+  font: 700 var(--t-nota)/1.15 var(--letra); text-align: center;
+}
+.carimbo strong { font-size: 1.875rem; font-weight: 800; line-height: 1; }
+
+/* páginas a deslizar entre perguntas */
+.pagina-enter-active, .pagina-leave-active { transition: opacity .2s var(--ease-saida), transform .26s var(--ease-saida); }
+.pagina-enter-from { opacity: 0; transform: translateX(22px); }
+.pagina-leave-to { opacity: 0; transform: translateX(-26px); }
+
+@media (max-width: 560px) {
+  .cabecalho-vista { padding: 22px 22px 25px; margin-bottom: 24px; }
+  .caderno-campo { padding: 38px 18px 24px; }
+  .carimbo { top: 34px; right: 18px; width: 96px; height: 96px; }
+  .carimbo strong { font-size: 1.5rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
-
-/* ================= Caderno de campo do vigia ================= */
-.caderno-campo {
-  --margem: 64px;
-  position: relative;
-  padding: 30px 28px 30px calc(var(--margem) + 18px);
-  background-color: var(--papel);
-  background-image:
-    var(--fibras),
-    linear-gradient(90deg, transparent calc(var(--margem) - 1px), var(--papel-margem) calc(var(--margem) - 1px) calc(var(--margem) + 1px), transparent calc(var(--margem) + 1px)),
-    repeating-linear-gradient(180deg, transparent 0 31px, var(--papel-linha) 31px 32px),
-    linear-gradient(170deg, rgba(255, 255, 255, .4), transparent 35%, rgba(120, 90, 40, .07));
-  background-position: 0 0, 0 0, 0 22px, 0 0;
-  color: var(--tinta);
-  border-radius: 3px 8px 8px 3px;
-  box-shadow: var(--sombra-papel);
-}
-.fita {
-  position: absolute; top: -13px; width: 112px; height: 30px; z-index: 2; pointer-events: none;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, .18) 0 2px, transparent 2px 6px),
-    var(--fita);
-  clip-path: polygon(2% 8%, 8% 0, 16% 10%, 24% 2%, 34% 9%, 46% 1%, 58% 8%, 70% 0, 82% 9%, 92% 2%, 100% 10%, 98% 92%, 90% 100%, 80% 91%, 68% 99%, 56% 92%, 44% 100%, 32% 92%, 20% 99%, 10% 91%, 0 98%);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .15);
-  mix-blend-mode: multiply;
-}
-.fita.esq { left: 40px; transform: rotate(-6deg); }
-.fita.dir { right: 34px; transform: rotate(5deg); }
-.carimbo {
-  position: absolute; top: 20px; right: 22px; z-index: 1; pointer-events: none;
-  display: grid; justify-items: center; gap: 1px;
-  padding: 6px 10px 5px;
-  border: 2.5px double var(--carimbo); border-radius: 6px;
-  color: var(--carimbo);
-  font: 600 var(--t-nota)/1.2 var(--cond);
-  transform: rotate(-8deg);
-  opacity: .8;
-  /* tinta gasta: o carimbo não fica uniforme */
-  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, .55) 80%), radial-gradient(circle at 80% 70%, rgba(0, 0, 0, .6), #000 70%);
-  -webkit-mask-composite: source-in; mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, .55) 80%), radial-gradient(circle at 80% 70%, rgba(0, 0, 0, .6), #000 70%); mask-composite: intersect;
-}
-.carimbo strong { font-size: 1.1rem; }
-.nota-mao { font-family: var(--mao); font-size: 1.45rem; line-height: 1; color: var(--lapis); }
-
-/* páginas a deslizar entre perguntas */
-.pagina-enter-active, .pagina-leave-active { transition: opacity .28s var(--ease-saida), transform .34s var(--ease-saida); }
-.pagina-enter-from { opacity: 0; transform: translateX(28px) rotate(.6deg); }
-.pagina-leave-to { opacity: 0; transform: translateX(-36px) rotate(-1deg); }
-
-/* botão que fica disponível: um só sinal, sem movimento contínuo */
-.botao.primario.vivo { animation: acordar .5s var(--ease-mola); }
-@keyframes acordar { from { transform: scale(.94); } 60% { transform: scale(1.04); } }
-
-@media (max-width: 560px) {
-  .caderno-campo { --margem: 34px; padding: 26px 16px 24px calc(var(--margem) + 12px); }
-  .fita { width: 80px; height: 24px; }
-  .fita.esq { left: 22px; }
-  .carimbo { position: static; display: inline-grid; transform: none; margin-bottom: 8px; }
 }
