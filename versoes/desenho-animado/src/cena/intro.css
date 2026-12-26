@@ -1,0 +1,113 @@
+/* ================= Abertura ================= */
+#historia { height: 720svh; position: relative; }
+.palco { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--ceu); }
+/* o grão do papel fica por cima de tudo, letras incluídas, e desfaz-se ao chegar à parede da cabine */
+.palco::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: var(--grao-papel, none) 0 0 / 384px;
+  opacity: var(--grao-cena, 1);
+}
+#cena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- título ---------- */
+/* a cena encolhe-o para o canto, onde fica a fazer de marca */
+.titulo {
+  --marca: 124px;
+  position: absolute; z-index: 3; left: calc(var(--gutter) - 4px); top: 10.5svh;
+  width: min(71svh, 43vw); transform-origin: 0 0;
+}
+.titulo svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* ---------- hora e humidade ---------- */
+.hud-intro { position: absolute; inset: 0 0 auto 0; z-index: 2; display: flex; justify-content: flex-end; padding: 16px var(--gutter); pointer-events: none; }
+.leituras { display: flex; gap: 34px; margin: 0; }
+.leitura {
+  position: relative; isolation: isolate;
+  display: flex; flex-direction: column; justify-content: center; min-height: 54px; padding: 5px 14px 5px 42px;
+  color: var(--tinta); transform: rotate(-1.4deg);
+}
+.leitura + .leitura { transform: rotate(1.1deg); }
+.leitura::before, .leitura::after { content: ""; position: absolute; inset: 0; }
+.leitura::after { z-index: -2; background: var(--folha); border-radius: 6px; }
+.leitura::before { z-index: -1; border: 1px solid transparent; border-image: var(--moldura-etiqueta, none) 24 / 24px / 6px stretch; }
+.leitura .peca { position: absolute; left: -22px; bottom: -3px; height: 66px; width: auto; overflow: visible; }
+.leitura dt { font-size: var(--t-nota); font-weight: 600; line-height: 1.15; }
+.leitura dd { margin: 0; min-width: 2.75em; font-family: var(--titulo); font-size: 1.4rem; line-height: 1.05; }
+.leitura .ponteiro { transform-box: view-box; transform-origin: 30px 36px; }
+.leitura .minutos { transform: rotate(calc(var(--minutos, 420) * 6deg)); }
+.leitura .horas { transform: rotate(calc(var(--minutos, 420) * .5deg)); }
+.leitura .nivel { fill: var(--ceu); transform: translateY(calc(58px - var(--nivel, .9) * 56px)); }
+
+/* ---------- diário ---------- */
+.diario { list-style: none; margin: 0; padding: 0; }
+.diario li {
+  position: absolute; z-index: 2; left: var(--gutter); bottom: 5svh; isolation: isolate;
+  width: min(29rem, 100% - 2 * var(--gutter)); padding: 24px 26px 24px;
+  color: var(--tinta); font-size: clamp(1.0625rem, .95rem + .4vw, 1.25rem); font-weight: 500; line-height: 1.5; text-wrap: pretty;
+  visibility: hidden;
+  /* entra por baixo e sai puxada para a esquerda, como uma folha que se tira da pilha */
+  transform: translate(calc(var(--saiu, 0) * -112%), calc(var(--falta, 1) * (100% + 12svh))) rotate(calc(-1.2deg + var(--falta, 1) * 5deg - var(--saiu, 0) * 7deg));
+}
+.diario li:nth-child(even) { --moldura-folha: var(--moldura-b, none); }
+.diario li::after { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: 6px; background: var(--folha); }
+.diario li::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid transparent; border-image: var(--moldura-folha, var(--moldura-a, none)) 44 / 44px / 14px stretch; }
+.diario p::before { content: ""; position: absolute; left: 50%; top: -19px; width: 118px; height: 36px; margin-left: -59px; transform: rotate(-2deg); background: var(--fita-cola, none) center / contain no-repeat; }
+
+/* ---------- saltar ---------- */
+a.saltar.botao { gap: 0; position: fixed; right: var(--gutter); bottom: 18px; z-index: 20; margin-bottom: var(--fundo-botao, 7px); transition: transform var(--dur-curta) var(--ease-saida), opacity .3s, visibility 0s; }
+body.na-cabine a.saltar.botao { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s, visibility 0s .3s; }
+
+/* ---------- indicador de scroll ---------- */
+/* uma seta com um anel que se enche até ao posto, e depois desaparece */
+.indicador-scroll {
+  --progresso: 0;
+  position: fixed; left: 50%; bottom: 22px; z-index: 20;
+  width: 48px; height: 48px; margin-left: -24px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%; cursor: pointer;
+  background: none; color: #fff;
+  transition: opacity .4s, transform .4s var(--ease-saida);
+}
+.indicador-scroll .anel { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.indicador-scroll circle { fill: none; stroke-width: 1.5; }
+.indicador-scroll .tinta { stroke: var(--traco); stroke-width: 4; }
+.indicador-scroll .trilho { stroke: #B9B6B0; }
+.indicador-scroll .enchido { stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--progresso)); }
+.indicador-scroll .seta { display: grid; animation: seta 2.2s ease-in-out infinite; }
+.indicador-scroll .seta svg { grid-area: 1 / 1; width: 30px; height: 30px; stroke-width: 2; }
+.indicador-scroll .seta .contorno { stroke: var(--traco); stroke-width: 4.4; }
+@keyframes seta { 50% { transform: translateY(4px); } }
+body.na-cabine .indicador-scroll { opacity: 0; transform: translateY(12px); pointer-events: none; visibility: hidden; transition: opacity .4s, transform .4s, visibility 0s .4s; }
+
+/* o foco tem de se ver de dia e de noite: uma faixa de papel e, por fora, o traço */
+a.saltar.botao:focus-visible, .indicador-scroll:focus-visible { outline: 3px solid var(--traco); outline-offset: 4px; box-shadow: 0 0 0 4px var(--folha); }
+.indicador-scroll:focus-visible { border-radius: 50%; }
+
+/* ---------- ecrãs ao alto ---------- */
+@media (max-aspect-ratio: 21/20) {
+  .titulo { top: 74px; width: min(100vw - 2 * var(--gutter), 44svh); }
+  .diario li { bottom: 92px; }
+}
+/* deitado, a folha nunca chega ao indicador do centro */
+@media (min-aspect-ratio: 21/20) { .diario li { width: min(29rem, 50% - var(--gutter) - 40px); } }
+/* no telemóvel o botão encolhe, para não tocar na seta do centro */
+@media (max-width: 520px) {
+  .saltar .resto { display: none; }
+  .titulo { --marca: 92px; }
+  .hud-intro { padding-top: 12px; }
+  .leituras { gap: 19px; }
+  .leitura { min-height: 46px; padding: 3px 8px 3px 33px; }
+  .leitura + .leitura { padding-left: 25px; }
+  .leitura .peca { height: 47px; left: -13px; }
+  .leitura dd { font-size: 1.15rem; }
+  .diario li { padding: 20px 20px 18px; line-height: 1.42; }
+}
+
+/* telemóvel deitado */
+@media (max-height: 480px) {
+  .saltar .resto { display: none; }
+  .diario li { padding: 16px 18px 14px; font-size: 1rem; line-height: 1.36; }
+  .hud-intro { padding-top: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .indicador-scroll .seta { animation: none; } }

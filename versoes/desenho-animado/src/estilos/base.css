@@ -1,0 +1,270 @@
+/* Posto de Vigia
+   Desenho animado feito à mão: tinta quente sobre papel, cor lisa e sombra dura. Fora da cabine
+   é noite; cá dentro a luz está acesa e tudo o que se lê está em papel ou em chapa pintada.
+   As texturas e as molduras a tinta vêm de src/desenho/papelaria.js. */
+:root {
+  /* ---------- cores (a segunda de cada par é a sombra dura) ---------- */
+  --traco: #231C18;
+  --folha: #F9F2E3; --folha-2: #EADFC8;
+  --papel-cenario: #F0E7D5;
+  --parede: #EBD0A0; --parede-2: #D9AE72; --parede-3: #B67F47;
+  --giesta: #F8CD48; --giesta-2: #DDA526;
+  --ceu: #8CC6DE; --ceu-2: #5E9DBB;
+  --telha: #E04A3A; --telha-2: #B3342A;
+  --verde: #6FAE6B; --verde-2: #4C8A5A;
+  --prado: #B9D07A; --prado-2: #8DB163;
+  --seco: #E3C877; --seco-2: #C7A457;
+  --agua: #86CDBF; --agua-2: #3F877F;
+  --granito: #D3CFC4; --granito-2: #A9A9A6;
+  --urze: #B98BC4; --urze-2: #8F63A0;
+  --noite: #2B4A73; --noite-2: #1F3A63;
+
+  /* ---------- papéis de cada cor na interface ---------- */
+  --tinta: var(--traco);           /* texto */
+  --tinta-2: #5C4A3D;              /* texto secundário: 7,5:1 na folha, 4,7:1 na chapa verde-água */
+  --lapis: #4C6E9E;                /* lápis azul: o que ainda está por desenhar, por ganhar ou fechado */
+  --certo: #2C6B3F; --certo-fundo: #DCEBC0;
+  --errado: #8A4B1C; --errado-fundo: #F1DDBE;
+  --perigo: var(--telha-2);        /* só perigo e alerta */
+  --foco: var(--noite);
+
+  /* ---------- letras ---------- */
+  --titulo: 'Titan One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --letra: 'Playpen Sans', 'Comic Neue', 'Trebuchet MS', sans-serif;
+  /* 15 px é o mínimo para rótulos e notas; o texto corrido anda entre 17 e 20 */
+  --t-nota: .9375rem; --t-rotulo: 1rem; --t-md: 1.0625rem; --t-lg: 1.1875rem; --t-xl: 1.5rem;
+  --t-2xl: clamp(1.6rem, 1.3rem + 1.1vw, 2.05rem);
+  --t-3xl: clamp(2rem, 1.45rem + 2.2vw, 3rem);
+
+  /* ---------- medidas ---------- */
+  --gutter: clamp(16px, 3vw, 40px);
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px; --e-8: 64px;
+  --raio: 6px;
+  --fundo-botao: 7px;              /* altura da base dos botões, que é quanto afundam */
+
+  /* ---------- movimento: papel que assenta, tecla que afunda ---------- */
+  --ease-saida: cubic-bezier(.2, .8, .2, 1);
+  --ease-mola: cubic-bezier(.3, 1.4, .5, 1);
+  --dur-curta: .14s; --dur-media: .26s; --dur-longa: .6s;
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--parede);
+  color: var(--tinta);
+  font-family: var(--letra);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+h1, h2 { font-family: var(--titulo); font-weight: 400; line-height: 1.04; margin: 0; }
+h3, h4 { font-family: var(--letra); font-weight: 800; line-height: 1.2; margin: 0; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+a { color: var(--noite); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+/* folha por dentro, azul por fora: vê-se em cima do papel, da madeira e da noite */
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[data-lucide], svg.lucide { width: 1.2em; height: 1.2em; flex: none; stroke-width: 2.6; }
+
+/* ================= Folhas de papel ================= */
+/* A cor e o grão vão atrás (::after), a tinta por cima dela (::before) e o conteúdo por cima de tudo. */
+.papel, .caderno-campo, .cabecalho-vista {
+  --moldura: var(--moldura-a);
+  --cor-papel: var(--folha);
+  position: relative; isolation: isolate;
+  color: var(--tinta);
+}
+.papel::after, .caderno-campo::after, .cabecalho-vista::after {
+  content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  border-radius: 6px;
+  background: var(--grao-papel, none) 0 0 / 384px, var(--cor-papel);
+  transform: translate(-1.5px, 1px);
+}
+.papel::before, .caderno-campo::before, .cabecalho-vista::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border: 1px solid transparent;
+  border-image: var(--moldura) 44 / 44px / 14px stretch;
+}
+.muted { color: var(--tinta-2); }
+.fio { background: var(--tracejado) left bottom / 144px 8px repeat-x; }
+
+/* ================= Botões ================= */
+/* Uma tecla gorda: a face (::after) assenta numa base mais escura (::before) e afunda ao carregar. */
+.botao {
+  --face: var(--folha); --base: var(--folha-2); --moldura: var(--moldura-botao);
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2);
+  min-height: 48px; padding: 6px 20px; margin-bottom: var(--fundo-botao);
+  border: 0; background: none; color: var(--tinta);
+  font-family: var(--letra); font-weight: 700; font-size: 1.0625rem; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer;
+  transition: transform var(--dur-curta) var(--ease-saida);
+}
+.botao::before, .botao::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border: 1px solid transparent; border-radius: 14px;
+  border-image: var(--moldura) 24 / 24px / 6px stretch;
+}
+.botao::after { z-index: -1; background: var(--face); transition: background-color var(--dur-curta); }
+.botao::before { z-index: -2; background: var(--base); transform: translateY(var(--fundo-botao)); transition: transform var(--dur-curta) var(--ease-saida); }
+.botao.primario { --face: var(--giesta); --base: var(--giesta-2); font-weight: 800; }
+.botao.primario:hover:not(:disabled) { --face: #FFDB66; }
+.botao:nth-child(even) { --moldura: var(--moldura-botao-2); }
+.botao:hover:not(:disabled) { --face: #FFFBF1; }
+.botao:active:not(:disabled) { transform: translateY(var(--fundo-botao)); transition-duration: .05s; }
+.botao:active:not(:disabled)::before { transform: none; transition-duration: .05s; }
+.botao:disabled { --face: var(--folha-2); color: var(--tinta-2); cursor: not-allowed; --moldura: var(--moldura-etiqueta-lapis); }
+.botao:disabled::before { display: none; }
+.botao:focus-visible { outline-offset: 5px; border-radius: 16px; }
+.botao svg { transition: transform var(--dur-media) var(--ease-mola); }
+.botao:hover:not(:disabled) svg:last-child { transform: translateX(3px); }
+.botao.pequeno { min-height: 44px; padding: 4px 16px; font-size: 1rem; }
+/* botão que fica disponível: um só sinal, sem movimento contínuo */
+.botao.primario.vivo { animation: acordar .4s var(--ease-mola); }
+@keyframes acordar { from { transform: scale(.95); } 60% { transform: scale(1.03); } }
+
+/* etiquetas recortadas: o «Voltar», os filtros e os nomes no mapa; em bloco, são bilhetes colados */
+.etiqueta { display: inline-flex; align-items: center; gap: 7px; font-size: var(--t-rotulo); font-weight: 700; color: var(--tinta-2); }
+.voltar, .papelinho, .bilhete { --moldura: var(--moldura-etiqueta); --cor-papel: var(--folha); position: relative; isolation: isolate; color: var(--tinta); }
+.voltar, .papelinho { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 16px 4px 12px; font-weight: 700; text-decoration: none; }
+.bilhete { --cor-papel: #FFFBF1; padding: 13px 18px 16px; }
+.bilhete.bem { --cor-papel: var(--certo-fundo); }
+.bilhete.mal { --cor-papel: var(--errado-fundo); }
+.bilhete.pista { --cor-papel: #FFE9A6; display: flex; gap: 10px; }
+.bilhete.pista svg { flex: none; margin-top: 3px; }
+.voltar::after, .papelinho::after, .bilhete::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--cor-papel); border: 1px solid transparent; border-radius: 8px;
+  border-image: var(--moldura) 24 / 24px / 6px stretch;
+}
+.voltar { margin-bottom: 18px; }
+.voltar svg { transition: transform var(--dur-media) var(--ease-mola); }
+.voltar:hover { --cor-papel: #FFFBF1; }
+.voltar:hover svg { transform: translateX(-3px); }
+
+/* comutador: duas teclas na mesma peça, a escolhida pintada */
+.vistas { position: relative; isolation: isolate; display: inline-flex; border-radius: 8px; background: var(--folha-2); }
+.vistas::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 1px solid transparent; border-image: var(--moldura-etiqueta) 24 / 24px / 6px stretch; }
+.vistas button { min-height: 44px; min-width: 84px; padding: 0 18px; border: 0; background: none; cursor: pointer; font-weight: 600; font-size: 1.0625rem; color: var(--tinta-2); border-radius: 8px 0 0 8px; }
+.vistas button + button { border-left: 2.6px solid var(--traco); border-radius: 0 8px 8px 0; }
+.vistas button:hover { background: var(--folha); color: var(--tinta); }
+.vistas button.ativa { background: linear-gradient(transparent calc(100% - 6px), var(--giesta-2) 0), var(--giesta); color: var(--tinta); font-weight: 800; }
+.vistas button:focus-visible { z-index: 1; }
+
+/* número numa bola amarela, para passos e listas por ordem */
+.bola { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 2.7px solid var(--traco); border-radius: 52% 48% 46% 54% / 49% 54% 46% 51%; background: var(--giesta); color: var(--tinta); font: 400 1.0625rem/1 var(--titulo); }
+
+/* números: a Playpen não tem algarismos de largura fixa, por isso <NumeroFixo> dá uma casa a cada um */
+.leitura { font-variant-numeric: tabular-nums; }
+.casa { display: inline-block; width: .735em; text-align: center; }
+
+/* ================= Respostas ================= */
+/* cada opção é uma tecla baixa: afunda ao carregar e fica rente à folha quando já não se pode escolher */
+.opcoes { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; }
+.opcao {
+  --face: #FFFBF1; --moldura: var(--moldura-botao); --altura: 4px;
+  position: relative; isolation: isolate;
+  display: grid; grid-template-columns: 38px 1fr auto; gap: 14px; align-items: center;
+  width: 100%; min-height: 58px; padding: 9px 18px 10px 12px; text-align: left;
+  border: 0; background: none; font-size: 1.125rem; line-height: 1.36; font-weight: 500; cursor: pointer;
+  transition: transform var(--dur-curta) var(--ease-saida);
+}
+.opcao:nth-child(even) { --moldura: var(--moldura-botao-2); }
+.opcao::before, .opcao::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 1px solid transparent; border-radius: 13px; border-image: var(--moldura) 24 / 24px / 6px stretch; }
+.opcao::after { z-index: -1; background: var(--face); transition: background-color var(--dur-curta); }
+.opcao::before { z-index: -2; background: var(--folha-2); transform: translateY(var(--altura)); transition: transform var(--dur-curta) var(--ease-saida); }
+.opcao:hover:not(:disabled) { --face: #FFF3CC; }
+.opcao:active:not(:disabled) { transform: translateY(var(--altura)); transition-duration: .05s; }
+.opcao:active::before, .opcoes:disabled .opcao::before, .opcao:disabled::before { transform: none; }
+.opcoes:disabled .opcao, .opcao:disabled { cursor: default; }
+/* o que já não se pode escolher fica só a lápis */
+.opcoes:disabled .opcao:not(.certa, .errada, .escolhida), .opcao:disabled:not(.certa, .errada, .escolhida) { --face: none; --moldura: var(--moldura-etiqueta-lapis); color: var(--tinta-2); }
+.opcoes:disabled .opcao:not(.certa, .errada, .escolhida)::before, .opcao:disabled:not(.certa, .errada, .escolhida)::before { display: none; }
+.letra {
+  position: relative; display: grid; place-items: center; width: 36px; height: 36px;
+  border: 2.6px solid var(--traco); border-radius: 52% 48% 46% 54% / 49% 54% 46% 51%;
+  background: var(--giesta); color: var(--tinta); font: 400 1.125rem/1 var(--titulo);
+}
+.opcao.escolhida { --face: #FFE892; font-weight: 700; }
+.opcao.escolhida .letra { background: #FFFBF1; }
+.opcoes:disabled .opcao:not(.certa, .errada, .escolhida) .letra, .opcao:disabled:not(.certa, .errada, .escolhida) .letra { border-color: var(--lapis); background: none; color: var(--tinta-2); }
+
+/* ================= Cabeçalho das vistas ================= */
+.cabecalho-vista {
+  --moldura: var(--moldura-b);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px;
+  margin-bottom: 30px; padding: 20px 26px 24px;
+}
+/* o texto encolhe antes de empurrar o desenho para a linha de baixo */
+.cabecalho-vista > :first-child { flex: 1 1 320px; min-width: 0; }
+.cabecalho-vista h2, .letreiro {
+  font-family: var(--titulo); font-weight: 400; font-size: var(--t-3xl);
+  color: var(--giesta); -webkit-text-stroke: .17em var(--traco); paint-order: stroke fill; stroke-linejoin: round;
+  text-shadow: .045em .075em 0 var(--agua-2), .07em .11em 0 var(--agua-2);
+  text-wrap: balance; letter-spacing: .012em;
+}
+.cabecalho-vista h2 { margin: 6px 0 10px; padding-left: .06em; }
+.cabecalho-vista .lead { font-size: 1.1875rem; line-height: 1.45; max-width: 60ch; text-wrap: pretty; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ================= Caderno de campo do vigia ================= */
+/* folha de argolas: a margem é desenhada, a zona do texto fica lisa */
+.caderno-campo {
+  --margem: 58px;
+  --moldura: var(--moldura-c);
+  padding: 28px 28px 30px calc(var(--margem) + 22px);
+}
+.caderno-campo::after {
+  background:
+    var(--argolas, none) 0 0 / 58px 72px no-repeat round,
+    var(--grao-papel, none) 0 0 / 384px,
+    linear-gradient(90deg, transparent calc(var(--margem) + 5px), var(--ceu) 0 calc(var(--margem) + 7px), transparent 0),
+    var(--cor-papel);
+}
+.fita {
+  position: absolute; top: -17px; width: 118px; height: 36px; z-index: 2; pointer-events: none;
+  background: var(--fita-cola, none) center / 100% 100% no-repeat;
+}
+.fita.esq { left: 40px; transform: rotate(-5deg); }
+.fita.dir { right: 34px; transform: rotate(4deg); }
+/* carimbo a tinta azul */
+.carimbo {
+  position: absolute; top: 20px; right: 22px; z-index: 1; pointer-events: none;
+  display: grid; justify-items: center; gap: 0;
+  padding: 8px 14px 7px;
+  border: 1px solid transparent; border-image: var(--moldura-carimbo, none) 24 / 24px / 6px stretch;
+  color: var(--noite);
+  font: 700 var(--t-nota)/1.25 var(--letra);
+  transform: rotate(-7deg);
+}
+.carimbo strong { font: 400 1.5rem/1.1 var(--titulo); }
+
+/* páginas a deslizar entre perguntas */
+.pagina-enter-active, .pagina-leave-active { transition: opacity .2s var(--ease-saida), transform .26s var(--ease-saida); }
+.pagina-enter-from { opacity: 0; transform: translateX(22px) rotate(.5deg); }
+.pagina-leave-to { opacity: 0; transform: translateX(-26px) rotate(-.8deg); }
+
+@media (max-width: 560px) {
+  .cabecalho-vista { padding: 16px 16px 20px; margin-bottom: 24px; }
+  .caderno-campo { --margem: 26px; padding: 24px 16px 24px calc(var(--margem) + 16px); }
+  .caderno-campo::after { background-size: 26px 34px, 384px, auto, auto; }
+  .fita { width: 88px; height: 28px; top: -13px; }
+  .fita.esq { left: 22px; }
+  .carimbo { position: relative; top: auto; right: auto; display: inline-grid; margin-bottom: 10px; }
+}
+
+/* ================= Abertura =================
+   Nomes antigos que src/cena/intro.css ainda usa. Saem quando a abertura passar para os novos. */
+:root {
+  --pinho: #1F3A2E; --carta: #E3E6D3;
+  --texto: #F3EADB; --texto-2: #D2C3AC;
+  --serif: var(--titulo); --mono: var(--letra);
+  --grao: none;
+}
