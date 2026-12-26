@@ -31,24 +31,30 @@ A página abre com um dia inteiro no posto de vigia, contado pelo scroll: de man
 
 Narrativa ramificada de 13 nós (oito com escolhas, quatro finais e o balanço de setembro), num botão junto ao mapa. Os quatro episódios abrem com o progresso no mapa: Vigilante; duas zonas entre campismo, trilho e estrada; a floresta disponível; Guardião. Cada escolha mexe em quatro variáveis (risco, orçamento, resiliência da serra e confiança da comunidade) e não dá pontos.
 
-- **Fator de longo prazo:** plantar a faixa de folhosas em março só muda o risco (−15) e a resiliência (+20) ao entrar no alerta de agosto. Com a faixa, o final é FIM_1 ou FIM_2; sem ela, FIM_3 ou FIM_4. No mapa, a Meia Encosta fica a tracejado.
+- **Fator de longo prazo:** plantar a faixa de folhosas em março só muda o risco (−15) e a resiliência (+20) ao entrar no alerta de agosto. Com a faixa, o final é FIM_1 ou FIM_2; sem ela, FIM_3 ou FIM_4. No mapa, a Meia Encosta aparece com as folhosas plantadas e a sua placa.
 - **Duas camadas de texto:** o texto curto com a regra prática e, em "Ver os números", a variação exata e as fontes (ICNF, IPMA). No balanço, a linha do tempo sublinha a decisão de março e há a tabela completa.
 - **Ligações ao Bloco 1:** a opção "Mostrar-lhe os números do Observatório" só fica disponível depois de consultar o Observatório; deixar passar o churrasco põe fumo nas janelas da cabine; "Voltar a março" recomeça só o diário.
 
 ## Tecnologias
 
-Vue 3, Pinia e Vue Router, com Vite. A cena de abertura é desenhada em Canvas 2D; o mapa, as cenas dos desafios e os gráficos em SVG. Testes com Vitest.
+Vue 3, Pinia e Vue Router, com Vite. Testes com Vitest.
+
+Todos os desenhos são feitos em código, sem imagens: a abertura, a paisagem do mapa e os fundos das cenas em Canvas 2D; as zonas, os objetos em que se toca, as insígnias e os gráficos em SVG.
+
+### Visual
+
+O jogo segue os cartazes de serigrafia dos parques naturais: tintas lisas, formas cortadas à faca, um lado à luz e outro à sombra, sem contornos nem degradés. Os títulos são tabuletas de madeira, os botões que levam a outro sítio são setas de trilho e tudo o que se lê está em papel. As cores e os cortes da interface estão em `src/estilos/base.css`; as tintas dos desenhos (dia, tarde e noite) em `src/desenho/tintas.js`. A letra é a National Park, do Google Fonts.
 
 ## Instalar e executar
 
-Precisa de Node.js 20.19 ou mais recente.
+Precisa de Node.js 22.22.2 ou mais recente.
 
 ```bash
 git clone https://github.com/DinisMiranda/posto-de-vigia.git
 cd posto-de-vigia
 npm install
 npm run dev      # jogo em http://localhost:5173/posto-de-vigia/app/
-npm test         # testes da store e da simulação da encosta
+npm test         # testes das regras, da narrativa, da encosta e dos desenhos
 npm run build    # jogo em dist/app/ e página do projeto em dist/
 npm run preview  # serve o jogo de dist/app/ localmente
 ```
@@ -60,16 +66,19 @@ O progresso fica guardado no navegador (`localStorage`); o botão "Recomeçar", 
 ## Estrutura
 
 ```
-pagina/           página do projeto (raiz do GitHub Pages), com as capturas e o GDD
+pagina/            página do projeto (raiz do GitHub Pages), com as capturas, o vídeo e o GDD
+  desenhos/        desenhos da página, exportados do jogo
 src/
-  cena/            cena de abertura (canvas) e respetivo CSS
+  cena/            cena de abertura (canvas): serra, torre, vigia, fogo, câmara e respetivo CSS
   components/      painel do vigia, mapa, desafios, insígnias, avisos
-    cena/          fundos e desenhos das cenas dos desafios
+    cena/          símbolos em que se toca nas cenas dos desafios
+  desenho/         motor de desenho: recorte das formas, tintas, grão do papel e cada peça (árvores, zonas, insígnias, cenários)
   dados/           conteúdos em JSON: zonas, desafios, quiz, observatório, narrativa
   logica/          regras (níveis, desbloqueios, insígnias), simulação da encosta e narrativa
   stores/          vigia.js (GDD, secção 7.2) e epoca.js, o Diário da Época (secção 11.1)
   views/           mapa, zona, desafio, quiz, observatório, cartão, diário
 tests/             testes em Vitest
+versoes/           os dois visuais anteriores, guardados; não são testados nem publicados
 ```
 
 Os conteúdos estão separados do código (`src/dados/`); a narrativa do Bloco 2 está em `src/dados/narrativa.json`, no mesmo formato.
@@ -94,7 +103,7 @@ Os conteúdos estão separados do código (`src/dados/`); a narrativa do Bloco 2
 ## Versões anteriores
 
 - O primeiro protótipo (dez anos a gerir a serra) está na tag `prototipo-dez-anos`.
-- A animação do incêndio na abertura foi melhorada num commit próprio ("Melhorar a animação da floresta a arder"). Para voltar à versão original basta reverter esse commit: `git revert 11ca36f`.
+- Os dois visuais anteriores, o de madeira escura e o de desenho animado, estão em `versoes/`, cada um pronto a correr. As instruções estão em [`versoes/README.md`](versoes/README.md).
 
 ## Grupo
 
@@ -102,4 +111,4 @@ Dinis Miranda, André Lemos, José Guimarães e Rodrigo Ferreira.
 
 ## Uso de IA
 
-Foi usado o Claude (Anthropic) como apoio à programação do site, à redação de textos e à criação das ilustrações em SVG. O resultado foi revisto e adaptado pelo grupo, que é responsável pelo conteúdo final.
+Foi usado o Claude (Anthropic) como apoio à programação do site, à redação de textos e à criação das ilustrações, desenhadas em código. O resultado foi revisto e adaptado pelo grupo, que é responsável pelo conteúdo final.

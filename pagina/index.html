@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Posto de Vigia: um jogo sobre os incêndios na Serra da Estrela</title>
   <meta name="description" content="Posto de Vigia é um jogo de browser sobre as causas humanas dos incêndios rurais no Parque Natural da Serra da Estrela. Cinco zonas, desafios curtos e uma encosta para gerir.">
-  <meta name="theme-color" content="#2E2119">
+  <meta name="theme-color" content="#234E4C">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://dinismiranda.github.io/posto-de-vigia/">
   <meta property="og:title" content="Posto de Vigia">
@@ -18,315 +18,270 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Zilla+Slab:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=National+Park:wght@400..800&display=swap" rel="stylesheet">
   <style>
+    /* A página é o cartaz do jogo: tintas lisas, formas cortadas à faca e nenhum contorno.
+       As cores, a letra e os cortes são os mesmos de src/estilos/base.css; os desenhos em
+       desenhos/ saíram do motor de desenho do jogo (src/desenho). */
     :root {
-      --madeira: #2E2119;
-      --madeira-2: #3A2A1F;
-      --madeira-3: #56402F;
-      --brasa: #D9481C;
-      --brasa-escura: #B93A14;
-      --lampada: #F0B43C;
-      --noite: #1B1A33;
-      --texto: #F3EADB;
-      --texto-2: #D2C3AC;
-      --papel: #EDE6D2;
-      --papel-2: #E3DAC2;
-      --tinta: #23321F;
-      --tinta-2: #4A4F3A;
-      --pinho: #1F3A2E;
+      --tinta: #122F37; --tinta-2: #48574F;
+      --folha: #F3E8CB; --folha-L: #FBF4DF; --folha-2: #E5D8B2; --folha-S: #CDBD90;
+      --creme: #F7ECD0;
+      --giesta: #F2C230; --giesta-L: #F9D565; --giesta-S: #C08A1B;
+      --verde: #234E4C; --verde-L: #3F6E6E; --verde-S: #183B3E;
+      --madeira: #7A4A33; --madeira-L: #A97A55; --madeira-S: #56321F;
+      --colina: #DDAE4B;
+      --parede: #C3CDA9; --parede-2: #BBC6A1; --parede-junta: #A5B38D; --parede-S: #9FAE8C;
 
-      --serif: 'Zilla Slab', Rockwell, 'Roboto Slab', Georgia, serif;
-      --cond: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+      --letra: 'National Park', 'Avenir Next', 'Trebuchet MS', sans-serif;
+      --foco: var(--tinta);
+      --grao: url(desenhos/grao.webp) 0 0 / 384px;
+      --margem: clamp(14px, 2.4vw, 34px);
+      --largo: min(100vw, 1720px);   /* a largura da capa, que manda no tamanho do título */
 
-      --margem: clamp(20px, 5vw, 72px);
-      --largura: 1240px;
+      --corte-a: polygon(0 2px, 38% 0, 100% 3px, calc(100% - 2px) 46%, 100% calc(100% - 1px), 57% 100%, 2px calc(100% - 3px), 0 61%);
+      --corte-b: polygon(2px 0, 61% 2px, 100% 0, 100% 52%, calc(100% - 3px) 100%, 44% calc(100% - 2px), 0 100%, 1px 37%);
+      --chanfro: polygon(11px 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 11px 100%, 0 calc(100% - 11px), 0 11px);
+      --seta: polygon(0 0, calc(100% - var(--ponta, 17px)) 0, 100% 50%, calc(100% - var(--ponta, 17px)) 100%, 0 100%);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--grao), var(--folha); color: var(--tinta); font: 400 1.125rem/1.55 var(--letra); }
+    h1, h2, h3 { margin: 0; font-weight: 800; line-height: 1.1; text-wrap: balance; }
+    p { margin: 0; text-wrap: pretty; }
+    ul, ol { margin: 0; padding: 0; list-style: none; }
+    img, video { display: block; width: 100%; height: auto; }
+    a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    :focus-visible { outline: 3px solid var(--foco); outline-offset: 4px; }
 
-    body {
-      margin: 0;
-      background: var(--madeira);
-      color: var(--texto);
-      font: 400 1.125rem/1.6 var(--serif);
-      -webkit-font-smoothing: antialiased;
-    }
-    img { display: block; max-width: 100%; height: auto; }
-    a { color: inherit; }
-    h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.05; margin: 0; text-wrap: balance; }
-    p { margin: 0; }
+    .contentor { width: min(1240px, 100% - 2 * var(--margem)); margin-inline: auto; }
+    .seccao { padding: clamp(60px, 8vw, 112px) 0; }
+    .seccao h2 { font-size: clamp(2rem, 1.35rem + 2.5vw, 3.25rem); }
 
-    :focus-visible { outline: 3px solid var(--lampada); outline-offset: 3px; border-radius: 2px; }
-
-    .saltar {
-      position: absolute; left: 12px; top: -60px; z-index: 10;
-      background: var(--lampada); color: var(--madeira);
-      padding: 10px 16px; font: 600 1rem var(--cond); text-decoration: none;
-    }
+    .saltar { position: absolute; left: 16px; top: -80px; z-index: 5; padding: 10px 18px; background: var(--giesta); font-weight: 700; }
     .saltar:focus { top: 12px; }
 
-    .contentor { width: min(100% - 2 * var(--margem), var(--largura)); margin-inline: auto; }
-
-    /* ---------- botões ---------- */
+    /* ---------- botões: tabuletas pequenas, com grossura; as que levam ao jogo são setas ---------- */
     .botao {
-      display: inline-flex; align-items: center; gap: 10px;
-      min-height: 48px; padding: 12px 22px;
-      font: 600 1.0625rem/1.2 var(--cond); letter-spacing: .01em;
-      text-decoration: none; border-radius: 6px;
-      transition: background-color .15s, border-color .15s, transform .15s;
-    }
-    .botao svg { width: 20px; height: 20px; flex: none; }
-    .botao.primario {
-      background: var(--brasa-escura); color: #FFF;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 10px 24px -10px rgba(217, 72, 28, .8);
-    }
-    .botao.primario:hover { background: #A23210; }
-    .botao.secundario { border: 1.5px solid rgba(243, 234, 219, .55); color: var(--texto); }
-    .botao.secundario:hover { border-color: var(--texto); background: rgba(243, 234, 219, .08); }
-    .botao:active { transform: translateY(1px); }
-
-    /* ---------- barra de topo ---------- */
-    .topo {
-      position: absolute; inset: 0 0 auto; z-index: 5;
-      display: flex; align-items: center; gap: 24px;
-      padding: 20px var(--margem);
-    }
-    .marca { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; }
-    .marca svg { width: 40px; height: 40px; }
-    .marca span { font: 700 1.25rem var(--serif); }
-    .topo nav { display: flex; gap: 28px; }
-    .topo nav a { font: 500 1rem var(--cond); text-decoration: none; color: var(--texto-2); }
-    .topo nav a:hover { color: var(--texto); text-decoration: underline; text-underline-offset: 6px; }
-    .topo .botao { min-height: 42px; padding: 9px 18px; }
-
-    /* ---------- abertura ---------- */
-    .heroi {
+      --face: var(--folha); --lado: var(--folha-S); --forma: none;
       position: relative; isolation: isolate;
-      min-height: max(640px, 100svh);
-      display: grid; align-items: end;
-      padding: 140px 0 clamp(48px, 8vh, 96px);
-      background: var(--noite);
-      overflow: hidden;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 54px; padding: 8px 24px; margin-bottom: 4px;
+      font-weight: 700; font-size: 1.125rem; line-height: 1.2; text-decoration: none; color: var(--tinta);
+      transition: transform .14s cubic-bezier(.2, .8, .2, 1);
     }
-    .heroi > img {
-      position: absolute; inset: 0; z-index: -2;
-      width: 100%; height: 100%; object-fit: cover; object-position: 62% 40%;
-    }
-    .heroi::before {
-      content: ""; position: absolute; inset: 0; z-index: -1;
-      background:
-        linear-gradient(0deg, var(--madeira) 0%, rgba(46, 33, 25, .92) 16%, rgba(32, 25, 40, .55) 40%, rgba(20, 18, 38, 0) 58%),
-        linear-gradient(180deg, rgba(20, 18, 38, .55) 0%, rgba(20, 18, 38, 0) 18%);
-    }
-    .heroi-texto {
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 48px; align-items: end;
-    }
-    .heroi h1 {
-      grid-column: 1 / -1;
-      font-size: clamp(3.4rem, 1.4rem + 7vw, 8rem);
-      line-height: .9; letter-spacing: -.02em;
-      text-shadow: 0 2px 30px rgba(20, 18, 38, .6);
-    }
-    .lema {
-      margin-top: 20px; max-width: 30rem;
-      font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem); line-height: 1.4;
-      color: var(--texto);
-    }
-    .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .botao::before, .botao::after { content: ""; position: absolute; inset: 0; clip-path: var(--forma); }
+    .botao::after { z-index: -1; background: var(--grao), var(--face); }
+    .botao::before { z-index: -2; background: var(--lado); transform: translateY(4px); }
+    .botao:hover { --face: var(--folha-L); }
+    .botao:active { transform: translateY(4px); }
+    .botao:active::before { transform: none; }
+    .botao.jogar { --face: var(--giesta); --lado: var(--giesta-S); --forma: var(--seta); padding-right: 42px; font-weight: 800; }
+    .botao.jogar:hover { --face: var(--giesta-L); }
 
-    /* o registo do vigia: a mesma nota de papel pautado que aparece na abertura do jogo */
-    .registo {
-      grid-column: 2; grid-row: 2 / span 2; align-self: end;
-      width: 340px;
-      padding: 16px 20px 18px;
-      background:
-        repeating-linear-gradient(180deg, transparent 0 29px, rgba(63, 94, 140, .2) 29px 30px),
-        var(--papel);
-      color: var(--tinta);
-      border-radius: 3px;
-      box-shadow: 0 2px 3px rgba(0, 0, 0, .25), 0 24px 40px -16px rgba(0, 0, 0, .7);
-      transform: rotate(-1.2deg);
-      font-size: 1rem; line-height: 30px;
-    }
-    .registo strong { font: 600 .95rem/30px var(--cond); color: #A23210; display: block; }
+    /* ---------- folhas de papel: cortadas à faca, com sombra dura ---------- */
+    .folha { --papel: var(--folha); --sombra: var(--parede-S); --corte: var(--corte-a); position: relative; isolation: isolate; color: var(--tinta); }
+    .folha::before, .folha::after { content: ""; position: absolute; inset: 0; clip-path: var(--corte); }
+    .folha::after { z-index: -1; background: var(--grao), var(--papel); }
+    .folha::before { z-index: -2; background: var(--sombra); transform: translate(7px, 8px); }
 
-    /* ---------- o jogo ---------- */
-    .seccao { padding-block: clamp(72px, 11vw, 140px); }
-    .seccao h2 { font-size: clamp(2.2rem, 1.5rem + 2.6vw, 3.6rem); letter-spacing: -.01em; }
+    /* ---------- topo ---------- */
+    .topo { display: flex; align-items: center; gap: 20px; max-width: 1720px; margin-inline: auto; padding: 12px var(--margem) 10px; }
+    .marca { display: inline-flex; align-items: center; gap: 12px; margin-right: auto; font-size: 1.3125rem; font-weight: 800; text-decoration: none; }
+    .marca svg { width: 30px; height: 46px; }
+    .topo nav { display: flex; gap: clamp(18px, 2.2vw, 32px); }
+    .topo nav a { padding: 10px 0; font-weight: 600; text-decoration: none; }
+    .topo nav a:hover { text-decoration: underline; }
+    .topo .botao { min-height: 44px; padding: 6px 34px 6px 18px; margin-left: 8px; font-size: 1.0625rem; }
 
-    .jogo { display: grid; grid-template-columns: minmax(0, 33rem) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
-    .descricao { margin-top: 28px; display: grid; gap: 1.1em; color: var(--texto); }
-    .descricao p:first-child { font-size: 1.3rem; line-height: 1.5; }
-    .descricao em { font-style: italic; color: var(--lampada); }
+    /* ---------- a capa: a noite do alerta, com a margem do papel e a faixa do título ---------- */
+    .heroi { max-width: 1720px; margin-inline: auto; padding: 0 var(--margem) var(--margem); }
+    .cartaz { display: grid; gap: 10px; }
+    .cartaz img { height: clamp(300px, 100svh - var(--largo) * .163 - 174px, 780px); object-fit: cover; object-position: 50% 22%; }
+    .cena { position: relative; }
+    .cena::after { content: ""; position: absolute; inset: 0; background: var(--grao); }
+    .faixa {
+      --foco: var(--creme);
+      position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 48px;
+      padding: clamp(18px, 2.1vw, 34px) clamp(20px, 3vw, 48px) clamp(24px, 2.4vw, 38px);
+      background: var(--grao), var(--verde); color: var(--creme);
+    }
+    .faixa h1 { grid-column: 1 / -1; font-size: calc(var(--largo) * .1155); line-height: 1.02; text-transform: uppercase; white-space: nowrap; margin-left: -.078em; }
+    .lema { max-width: 27em; font-size: clamp(1.1875rem, 1rem + .6vw, 1.5rem); line-height: 1.4; }
+    .acoes { display: flex; flex-wrap: wrap; gap: 14px 18px; }
+    .registo { --corte: var(--corte-b); --sombra: #0C222B; position: absolute; right: clamp(20px, 3vw, 48px); bottom: calc(100% + 44px); width: clamp(280px, 22vw, 318px); padding: 16px 20px 18px; font-size: 1.0625rem; line-height: 1.45; }
+    .registo strong { display: block; margin-bottom: 3px; color: #9E3429; font-weight: 700; }
 
-    .captura { margin: 0; }
-    .captura img {
-      border-radius: 8px;
-      box-shadow: 0 0 0 1px rgba(243, 234, 219, .12), 0 40px 80px -30px rgba(0, 0, 0, .9);
+    /* ---------- o jogo: a parede de tábuas da cabine ---------- */
+    .parede {
+      background: var(--grao),
+        linear-gradient(90deg, var(--parede-junta) 2px, transparent 0) 0 0 / 96px 100%,
+        linear-gradient(90deg, var(--parede) 50%, var(--parede-2) 0) 0 0 / 192px 100%;
     }
-    .captura figcaption {
-      margin-top: 14px; font: 400 1rem/1.45 var(--cond); color: var(--texto-2);
-      max-width: 44rem;
-    }
-    .jogo .captura { margin-top: 12px; }
+    .jogo { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: clamp(30px, 3.2vw, 44px); align-items: center; }
+    .aviso { padding: clamp(26px, 3vw, 42px) clamp(22px, 3vw, 42px) clamp(28px, 3.2vw, 46px); }
+    .aviso:nth-child(even) { --corte: var(--corte-b); }
+    .jogo h2 { font-size: clamp(2rem, 1.35rem + 2.1vw, 3rem); }
+    .descricao { display: grid; gap: 16px; margin-top: 22px; }
+    .descricao p:first-child { font-size: 1.3125rem; line-height: 1.45; font-weight: 500; }
+    .descricao em { font-style: normal; font-weight: 700; }
+    .captura { margin: 0; padding: 14px 14px 0; }
+    .captura figcaption { padding: 13px 6px 17px; font-size: 1rem; line-height: 1.45; }
 
-    /* ---------- a carta: as cinco zonas ---------- */
-    .carta {
-      background:
-        radial-gradient(circle at 85% 15%, rgba(110, 90, 50, .1), transparent 40%),
-        repeating-linear-gradient(0deg, transparent 0 79px, rgba(35, 50, 31, .07) 79px 80px),
-        repeating-linear-gradient(90deg, transparent 0 79px, rgba(35, 50, 31, .07) 79px 80px),
-        var(--papel);
-      color: var(--tinta);
+    /* ---------- as cinco zonas, ligadas pelo trilho ---------- */
+    .zona-mapa { background: var(--grao), var(--colina); padding-bottom: 0; }
+    .tabuleta { --foco: var(--creme); position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 48px; padding: 28px 38px 30px; color: var(--creme); }
+    .tabuleta::before, .tabuleta::after { content: ""; position: absolute; clip-path: var(--chanfro); }
+    .tabuleta::before { inset: 0; z-index: -2; background: var(--grao), var(--madeira); }
+    .tabuleta::after {
+      inset: 7px; z-index: -1; background: var(--madeira-L);
+      clip-path: polygon(evenodd,
+        8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px, 8px 0,
+        8.8px 2px, 2px 8.8px, 2px calc(100% - 8.8px), 8.8px calc(100% - 2px), calc(100% - 8.8px) calc(100% - 2px), calc(100% - 2px) calc(100% - 8.8px), calc(100% - 2px) 8.8px, calc(100% - 8.8px) 2px, 8.8px 2px);
     }
-    .carta-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 40px; }
-    .carta-topo p { max-width: 30rem; color: var(--tinta-2); font-size: 1.0625rem; }
-    .zonas { list-style: none; padding: 0; margin: 48px 0 0; border-top: 2px solid var(--tinta); }
-    .zonas li {
-      display: grid; grid-template-columns: 56px minmax(0, 15rem) minmax(0, 1fr) auto;
-      gap: 8px 24px; align-items: center;
-      padding: 22px 0; border-bottom: 1px dashed rgba(35, 50, 31, .45);
-    }
-    .zonas svg { width: 44px; height: 44px; }
-    .zonas h3 { font-size: 1.5rem; }
-    .zonas .causa { font: 400 1.125rem/1.4 var(--cond); color: var(--tinta); }
-    .zonas .desafios { font: 500 .95rem var(--cond); color: var(--tinta-2); text-align: right; white-space: nowrap; }
+    .tabuleta h2 { flex: 0 1 auto; text-transform: uppercase; font-weight: 700; }
+    .tabuleta p { flex: 1 1 19em; max-width: 24em; line-height: 1.45; }
+    .zonas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 16px; margin-top: 44px; }
+    .zonas li { position: relative; }
+    .zonas img { margin-bottom: 12px; }
+    /* o trilho do mapa: três traços entre uma clareira e a seguinte */
+    .zonas li:not(:last-child)::after { content: ""; position: absolute; left: calc(100% - 15px); top: 0; width: 46px; aspect-ratio: 46 / 20; margin-top: 49%; background: url(desenhos/trilho.svg) center / contain no-repeat; }
+    .zonas h3 { font-size: 1.3125rem; }
+    .causa { margin-top: 7px; line-height: 1.42; }
+    .desafios { margin-top: 9px; font-size: 1rem; font-weight: 700; }
+    .pinhal { height: 116px; margin-top: clamp(26px, 3vw, 44px); background: url(desenhos/pinhal-verde.webp) 50% 100% / 1200px 116px repeat-x; }
 
     /* ---------- como se joga ---------- */
-    .tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 48px; }
-    .tipos h3 { font-size: 1.5rem; margin-bottom: 10px; }
-    .tipos p { font: 400 1.0625rem/1.5 var(--cond); color: var(--texto-2); }
-    .tipos .icone { width: 36px; height: 36px; color: var(--lampada); margin-bottom: 16px; }
-    .como .captura { margin-top: 64px; }
+    .como { --foco: var(--creme); background: var(--grao), var(--verde); color: var(--creme); padding-top: clamp(34px, 4vw, 58px); }
+    .tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px clamp(28px, 4.4vw, 64px); margin-top: 26px; }
+    .tipos img { width: min(100%, 320px); margin: 0 0 14px -10px; }
+    .tipos h3 { font-size: 1.625rem; }
+    .tipos p { margin-top: 8px; }
+    .turno { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(30px, 4vw, 56px); align-items: start; margin-top: clamp(48px, 6vw, 84px); }
+    .como .folha { --sombra: var(--verde-S); --foco: var(--tinta); }
+    .diario { --corte: polygon(0 0, 100% 0, 100% 46%, calc(100% - 2px) 100%, 57% calc(100% - 2px), 1px 100%, 0 61%); padding: 48px 34px 34px; }
+    .diario::after { background: var(--grao), linear-gradient(var(--madeira) 14px, var(--madeira-S) 0 19px, transparent 0), var(--papel); }
+    .diario h3 { font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.05rem); }
+    .diario p { margin-top: 13px; }
 
-    .percurso { margin-top: clamp(72px, 9vw, 120px); display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 40px 64px; align-items: start; }
-    .percurso h3 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.4rem); }
-    .percurso > div > p { margin-top: 14px; font: 400 1.0625rem/1.5 var(--cond); color: var(--texto-2); }
-    .niveis { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); position: relative; }
-    .niveis::before {
-      content: ""; position: absolute; left: 14px; right: calc(33.33% - 14px); top: 13px; height: 4px; border-radius: 2px;
-      background: linear-gradient(90deg, var(--lampada), var(--brasa));
-    }
-    .niveis li { position: relative; padding-top: 48px; padding-right: 16px; }
-    .niveis li::before {
-      content: ""; position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
-      background: var(--madeira); border: 4px solid var(--lampada);
-    }
-    .niveis li:nth-child(2)::before { border-color: #E57E2C; }
-    .niveis li:nth-child(3)::before { border-color: var(--brasa); background: var(--brasa); }
-    .niveis strong { display: block; font: 700 1.5rem var(--serif); }
-    .niveis .pts { font: 600 1rem var(--cond); color: var(--lampada); }
-    .niveis p { margin-top: 6px; font: 400 1rem/1.45 var(--cond); color: var(--texto-2); }
-
-    .diario { margin: 40px 0 0; max-width: 62ch; }
-    .diario h3 { margin: 0 0 8px; }
-    .insignias { list-style: none; padding: 0; margin: 40px 0 0; display: flex; flex-wrap: wrap; gap: 12px; grid-column: 2; }
-    .insignias li {
-      display: flex; align-items: center; gap: 10px;
-      padding: 8px 16px 8px 8px; border-radius: 999px;
-      background: var(--madeira-2); box-shadow: inset 0 0 0 1px rgba(243, 234, 219, .14);
-      font: 500 1rem var(--cond);
-    }
-    .insignias svg { width: 32px; height: 32px; }
+    /* ---------- de Visitante a Guardião ---------- */
+    .percurso { background: var(--grao), var(--folha); }
+    .percurso .contentor { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 52px clamp(36px, 5vw, 80px); }
+    .percurso h2 { margin-bottom: 14px; }
+    .niveis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 26px; }
+    .niveis li { position: relative; display: grid; justify-items: start; align-content: start; }
+    /* o marco de cada nível: os pontos numa bolacha amarela, como no painel do jogo */
+    .niveis .marco { order: -1; display: grid; place-content: center; justify-items: center; width: 104px; height: 104px; border-radius: 50%; margin: 0 0 16px; background: var(--grao), var(--giesta); font-size: 1rem; font-weight: 700; line-height: 1.1; }
+    .marco b { font-size: 2.125rem; font-weight: 800; line-height: 1; }
+    .niveis li:not(:last-child)::after { content: ""; position: absolute; left: 120px; right: -10px; top: 45px; height: 14px; background: url(desenhos/trilho-longo.svg) 0 50% / 18px 14px repeat-x; }
+    .niveis h3 { font-size: 1.5rem; }
+    .niveis p { margin-top: 5px; line-height: 1.45; }
+    .insignias { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+    .insignias li { display: flex; align-items: center; gap: 18px; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+    .insignias img { width: 104px; flex: none; }
 
     /* ---------- vídeo ---------- */
-    .video-moldura {
-      position: relative; aspect-ratio: 16 / 9; margin-top: 40px;
-      border-radius: 8px; overflow: hidden;
-      background: var(--madeira-2);
-      box-shadow: 0 0 0 1px rgba(243, 234, 219, .12), 0 40px 80px -30px rgba(0, 0, 0, .9);
-    }
-    .video-moldura iframe, .video-moldura video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
-    .testes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 32px; }
-    .testes h3 { margin: 0 0 8px; }
-    .testes p { max-width: 62ch; margin: 0 0 12px; }
-    .video-legenda { max-width: 62ch; margin: 0 0 20px; color: var(--texto-2); }
-    .video-brevemente {
-      position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px;
-      padding: 24px; text-align: center;
-      background:
-        linear-gradient(rgba(27, 26, 51, .82), rgba(27, 26, 51, .88)),
-        url("abertura.jpg") center / cover;
-    }
-    .video-brevemente svg { width: 64px; height: 64px; color: var(--texto-2); }
-    .video-brevemente strong { font: 700 clamp(1.4rem, 1rem + 1.6vw, 2.2rem)/1.15 var(--serif); }
-    .video-brevemente span { font: 400 1.0625rem var(--cond); color: var(--texto-2); }
+    .cinema { --foco: var(--creme); background: var(--grao), var(--tinta); color: var(--creme); }
+    .cinema p { margin-top: 12px; max-width: 44em; }
+    .moldura { margin-top: 32px; padding: clamp(8px, 1.1vw, 14px); background: var(--grao), var(--folha); }
+    .moldura video { aspect-ratio: 16 / 9; background: var(--tinta); }
+    .moldura :focus-visible { outline: 4px solid var(--giesta); outline-offset: 0; }
 
-    /* ---------- ligações ---------- */
-    .ligacoes { list-style: none; padding: 0; margin: 48px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgba(243, 234, 219, .25); }
-    .ligacoes li { border-bottom: 1px solid rgba(243, 234, 219, .25); }
-    .ligacoes li + li { border-left: 1px solid rgba(243, 234, 219, .25); }
-    .ligacoes a, .ligacoes .indisponivel {
-      display: flex; flex-direction: column; gap: 6px; height: 100%;
-      padding: 28px 24px 32px; text-decoration: none;
+    /* ---------- testes e ligações ---------- */
+    .testes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px clamp(30px, 3.2vw, 44px); align-items: start; margin-top: 28px; }
+    .testes h3 { margin-bottom: 8px; font-size: 1.5rem; }
+    .testes p + p { margin-top: 14px; }
+    #ligacoes { padding-top: 0; }
+    .ligacoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(24px, 3vw, 44px); margin-top: 30px; }
+    .ligacoes a {
+      --ponta: 44px; --face: var(--verde); --lado: var(--verde-S);
+      position: relative; isolation: isolate; display: grid; grid-template-columns: 34px 1fr; gap: 0 20px; align-items: center;
+      min-height: 112px; padding: 18px 64px 20px 28px; color: var(--creme); text-decoration: none; transition: transform .14s cubic-bezier(.2, .8, .2, 1);
     }
-    .ligacoes a:hover { background: var(--madeira-2); }
-    .ligacoes a:hover strong { text-decoration: underline; text-underline-offset: 5px; }
-    .ligacoes svg { width: 28px; height: 28px; color: var(--lampada); margin-bottom: 10px; }
-    .ligacoes strong { font: 700 1.375rem var(--serif); }
-    .ligacoes span { font: 400 1rem/1.4 var(--cond); color: var(--texto-2); overflow-wrap: anywhere; }
-    .ligacoes .indisponivel { color: var(--texto-2); }
-    .ligacoes .indisponivel svg { color: var(--texto-2); }
+    .ligacoes a::before, .ligacoes a::after { content: ""; position: absolute; inset: 0; clip-path: var(--seta); }
+    .ligacoes a::after { z-index: -1; background: var(--grao), var(--face); }
+    .ligacoes a::before { z-index: -2; background: var(--lado); transform: translateY(6px); }
+    .ligacoes a:hover { --face: #2B5B58; }
+    .ligacoes a:active { transform: translateY(4px); }
+    .ligacoes li:first-child a { --face: var(--giesta); --lado: var(--giesta-S); color: var(--tinta); }
+    .ligacoes li:first-child a:hover { --face: var(--giesta-L); }
+    .ligacoes svg { grid-row: 1 / 3; width: 34px; height: 34px; }
+    .ligacoes strong { align-self: end; font-size: 1.375rem; font-weight: 800; line-height: 1.2; }
+    .ligacoes span { align-self: start; line-height: 1.4; }
 
-    /* ---------- rodapé ---------- */
-    .rodape { padding-block: 48px 56px; border-top: 1px solid rgba(243, 234, 219, .18); background: #261B14; }
-    .rodape .contentor { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px 48px; }
-    .rodape p { font: 400 1rem/1.55 var(--cond); color: var(--texto-2); max-width: 40rem; }
-    .rodape p strong { color: var(--texto); font-weight: 600; }
+    /* ---------- rodapé: a mata ---------- */
+    .mata { height: 116px; margin-top: -30px; background: url(desenhos/pinhal-tinta.webp) 50% 100% / 1200px 116px repeat-x; }
+    .rodape { padding: 16px 0 46px; background: var(--grao), var(--tinta); color: var(--folha); font-size: 1.0625rem; }
+    .rodape .contentor { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 60px; }
+    .rodape p { max-width: 35em; }
 
-    /* ---------- ecrãs pequenos ---------- */
-    @media (max-width: 1000px) {
+    /* daqui para baixo o registo já não cabe ao lado da torre: passa para a faixa do título */
+    @media (max-width: 1120px) {
+      .faixa { grid-template-columns: minmax(0, 1fr) 300px; gap: 0 44px; }
+      .acoes { grid-column: 1; margin-top: 18px; }
+      .registo { grid-area: 2 / 2 / 4 / 3; align-self: center; position: relative; right: auto; bottom: auto; width: auto; }
+      .cartaz img { height: clamp(300px, 100svh - var(--largo) * .163 - 252px, 560px); }
+    }
+    @media (max-width: 1040px) {
+      .jogo, .turno, .percurso .contentor { grid-template-columns: minmax(0, 1fr); }
+      .insignias { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .zonas { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 30px 16px; }
+      .zonas li { grid-column: span 2; }
+      .zonas li:nth-child(4) { grid-column: 2 / span 2; }
+      .zonas li:nth-child(3)::after { display: none; }
+    }
+    @media (max-width: 860px) {
       .topo nav { display: none; }
-      .jogo { grid-template-columns: 1fr; }
-      .tipos { grid-template-columns: 1fr; gap: 32px; }
-      .percurso { grid-template-columns: 1fr; }
-      .insignias { grid-column: auto; margin-top: 0; }
-      .ligacoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .ligacoes li:nth-child(3) { border-left: 0; }
+      .cartaz img { height: auto; aspect-ratio: 4 / 3; }
+      .faixa { grid-template-columns: minmax(0, 1fr); }
+      .lema { margin-top: 6px; }
+      .registo { grid-area: auto; max-width: 440px; margin-top: 28px; order: 1; }
+      .tipos { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+      .tipos > div { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0 30px; }
+      .tipos img { grid-row: 1 / 3; margin: 0; }
+      .tipos h3 { align-self: end; }
+      .testes, .ligacoes { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 720px) {
-      .heroi { padding-top: 120px; align-items: end; }
-      .heroi > img { object-position: 52% 30%; height: 62%; }
-      .heroi::before {
-        background:
-          linear-gradient(0deg, var(--madeira) 0%, var(--madeira) 40%, rgba(46, 33, 25, .6) 52%, rgba(20, 18, 38, 0) 66%),
-          linear-gradient(180deg, rgba(20, 18, 38, .6) 0%, rgba(20, 18, 38, 0) 22%);
-      }
-      .heroi-texto { grid-template-columns: 1fr; }
-      .registo { display: none; }
-      .marca span { font-size: 1.125rem; }
-      .zonas li { grid-template-columns: 44px minmax(0, 1fr); }
-      .zonas svg { width: 36px; height: 36px; grid-row: span 2; align-self: start; }
-      .zonas .causa { grid-column: 2; }
-      .zonas .desafios { grid-column: 2; text-align: left; white-space: normal; }
-      .niveis { grid-template-columns: 1fr; gap: 28px; }
-      .niveis::before { left: 13px; right: auto; top: 14px; bottom: 40px; width: 4px; height: auto; background: linear-gradient(180deg, var(--lampada), var(--brasa)); }
-      .niveis li { padding: 2px 0 0 48px; }
-      .ligacoes { grid-template-columns: 1fr; }
-      .ligacoes li + li { border-left: 0; }
+      body { font-size: 1.0625rem; }
+      .descricao p:first-child { font-size: 1.1875rem; }
+      .cartaz img { aspect-ratio: 1; object-position: 50% 0; }
+      .faixa h1 { font-size: 18.4vw; line-height: .96; white-space: normal; }
+      .acoes .botao { flex: 1 1 100%; }
+      .tabuleta { padding: 24px 24px 26px; }
+      .zonas { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 34px; }
+      .zonas li, .zonas li:nth-child(4) { grid-column: auto; display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 0 16px; align-content: start; }
+      .zonas img { grid-row: 1 / 5; margin: 0; align-self: start; }
+      /* o trilho passa a descer, de clareira em clareira */
+      .zonas li:not(:last-child)::after { display: block; left: 41px; top: calc(100% - 4px); margin: 0; transform: rotate(98deg); }
+      .tipos { gap: 40px; }
+      .tipos > div { display: block; }
+      .tipos img { margin: 0 0 14px -10px; }
+      .diario { padding: 42px 22px 26px; }
+      .niveis { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+      .niveis li { grid-template-columns: 104px minmax(0, 1fr); gap: 0 20px; }
+      .niveis .marco { grid-row: 1 / 3; margin: 0; }
+      .niveis h3 { align-self: end; padding-top: 8px; }
+      .niveis li:not(:last-child)::after { left: 45px; right: auto; top: 108px; width: 14px; height: calc(100% - 80px); background: url(desenhos/trilho-alto.svg) 50% 0 / 14px 18px repeat-y; }
+      .insignias { gap: 22px 16px; }
+      .insignias li { flex-direction: column; align-items: flex-start; gap: 10px; font-size: 1.125rem; }
+      .insignias img { width: 88px; }
+      .ligacoes a { --ponta: 30px; padding: 16px 44px 18px 20px; gap: 0 16px; }
+      .rodape .contentor { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
     }
   </style>
 </head>
 <body>
   <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 
-  <!-- Torre de vigia (o mesmo desenho do ícone do site), reutilizada no topo -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="torre" viewBox="0 0 64 64">
-      <rect width="64" height="64" rx="12" fill="#2E2119"/>
-      <path d="M20 22h24l-3 6H23z" fill="#A53D2C"/>
-      <rect x="24" y="28" width="16" height="10" fill="#F6C46A"/>
-      <path d="M24 38h16l5 20h-6l-3-12h-8l-3 12h-6z" fill="#ECE6D6"/>
-      <circle cx="32" cy="15" r="3" fill="#FF5A3C"/>
-    </symbol>
-  </svg>
-
   <header class="topo">
     <a class="marca" href="#inicio">
-      <svg aria-hidden="true"><use href="#torre"/></svg>
+      <svg viewBox="-20 -29 40 61" aria-hidden="true"><path fill="#122F37" d="M-6.2 2.3L-11.2 30.3L-14.8 29.7L-9.8 1.7Z"/><path fill="#0E272E" d="M9.8 1.7L14.8 29.7L11.2 30.3L6.2 2.3ZM-8.4 7.2L12.6 23.2L11.4 24.8L-9.6 8.8Z"/><path fill="#122F37" d="M9.6 8.8L-11.4 24.8L-12.6 23.2L8.4 7.2ZM-16 -1L16 -1L16 3.4L-16 3.4Z"/><path fill="#0E272E" d="M5 -1L16 -1L16 3.4L5 3.4Z"/><path fill="#F2C230" d="M-12 -15L12 -15L12 -1L-12 -1Z"/><path fill="#C08A1B" d="M5 -15L12 -15L12 -1L5 -1Z"/><path fill="#122F37" d="M-7.4 -15L-5.8 -15L-5.8 -1L-7.4 -1ZM-1.4 -15L0.2 -15L0.2 -1L-1.4 -1ZM4.2 -15L5.8 -15L5.8 -1L4.2 -1ZM-12 -4.6L12 -4.6L12 -1L-12 -1Z"/><path fill="#D04A2F" d="M-18 -14L0 -27L18 -14Z"/><path fill="#9E3429" d="M5 -14L0 -27L18 -14Z"/></svg>
       <span>Posto de Vigia</span>
     </a>
     <nav aria-label="Secções da página">
@@ -336,33 +291,33 @@
       <a href="#video">Vídeo</a>
       <a href="#ligacoes">Documentação</a>
     </nav>
-    <a class="botao primario" href="https://dinismiranda.github.io/posto-de-vigia/app/">Jogar</a>
+    <a class="botao jogar" href="https://dinismiranda.github.io/posto-de-vigia/app/">Jogar</a>
   </header>
 
   <main id="conteudo">
     <section id="inicio" class="heroi" aria-labelledby="titulo">
-      <img src="abertura.jpg" width="1920" height="1080"
-           alt="Ilustração da abertura do jogo: de noite, a torre de vigia iluminada no alto de um monte e, ao longe, o brilho de um incêndio a nascer na floresta.">
-      <div class="contentor">
-        <div class="heroi-texto">
+      <div class="cartaz">
+        <picture class="cena">
+          <source media="(max-width: 720px)" srcset="desenhos/capa-alta.webp" width="1000" height="1200">
+          <img src="desenhos/capa-larga.webp" width="3200" height="1280"
+               alt="Ilustração da abertura do jogo: de noite, a torre de vigia com a cabine iluminada e, ao longe, um incêndio a crescer no vale, com uma coluna de fumo a subir à frente da serra.">
+        </picture>
+        <div class="faixa">
           <h1 id="titulo">Posto de Vigia</h1>
-          <p class="registo"><strong>Registo do vigia, 23h15</strong>Coluna de fumo a noroeste, junto ao parque de merendas. Uma fogueira mal apagada. Alerta dado ao 112.</p>
+          <p class="registo folha"><strong>Registo do vigia, 23h15</strong>Coluna de fumo a noroeste, junto ao parque de merendas. Uma fogueira mal apagada. Alerta dado ao 112.</p>
           <p class="lema">Cinco zonas do parque, cinco formas de começar um incêndio. Aprende a reconhecê-las a tempo.</p>
           <div class="acoes">
-            <a class="botao primario" href="https://dinismiranda.github.io/posto-de-vigia/app/">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5L8 5.5Z"/></svg>
-              Jogar no browser
-            </a>
-            <a class="botao secundario" href="https://github.com/DinisMiranda/posto-de-vigia">Ver o código no GitHub</a>
+            <a class="botao jogar" href="https://dinismiranda.github.io/posto-de-vigia/app/">Jogar no browser</a>
+            <a class="botao" href="https://github.com/DinisMiranda/posto-de-vigia">Ver o código no GitHub</a>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Descrição da aplicação (requisito: no máximo 300 palavras) -->
-    <section id="o-jogo" class="seccao" aria-labelledby="o-jogo-titulo">
+    <section id="o-jogo" class="seccao parede" aria-labelledby="o-jogo-titulo">
       <div class="contentor jogo">
-        <div>
+        <div class="aviso folha">
           <h2 id="o-jogo-titulo">Sobe à torre e vigia a serra</h2>
           <div class="descricao">
             <p>Ao fim da tarde, numa encosta da Serra da Estrela, uma fogueira mal apagada transforma-se num incêndio. Do alto do posto de vigia vês tudo a acontecer. Agora é a tua vez de vigiar.</p>
@@ -371,53 +326,54 @@
             <p>É feito para quem visita o parque e para os mais novos: desafios curtos, nada para instalar e, ao concluir uma zona, um cartão com o que fazer para que o próximo fogo não comece.</p>
           </div>
         </div>
-        <figure class="captura">
-          <img src="mapa.jpg" width="2160" height="1350" loading="lazy"
-               alt="Captura do jogo: o painel da cabine com o nível Visitante, os Pontos de Vigilância, a escala de perigo de incêndio e quatro insígnias por ganhar; por baixo, a carta do parque com as cinco zonas e o alerta do posto para o parque de merendas.">
+        <figure class="captura folha">
+          <img src="mapa.jpg" width="2160" height="1654" loading="lazy"
+               alt="Captura do jogo: o painel da cabine com o nível Vigilante, 85 Pontos de Vigilância, o mostrador do perigo de incêndio e a insígnia Observador já ganha; por baixo, a carta ilustrada do parque com duas zonas concluídas, duas por explorar e uma bloqueada, e o alerta do posto para o trilho.">
           <figcaption>A cabine do vigia: o painel com o nível, os pontos, o perigo de incêndio e as insígnias, e a carta do parque com as cinco zonas.</figcaption>
         </figure>
       </div>
     </section>
 
-    <section id="zonas" class="seccao carta" aria-labelledby="zonas-titulo">
+    <section id="zonas" class="seccao zona-mapa" aria-labelledby="zonas-titulo">
       <div class="contentor">
-        <div class="carta-topo">
+        <div class="tabuleta">
           <h2 id="zonas-titulo">Cinco zonas, cinco causas</h2>
           <p>Todas ficam dentro do parque. Começas no parque de merendas e as outras abrem à medida que avanças.</p>
         </div>
         <ul class="zonas">
           <li>
-            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#F0B43C" stroke="#23321F" stroke-width="2"/><path d="M15 29c0-5 4-6 4-10 2 2 2 4 1 6 2 0 3-2 3-4 3 3 5 5 5 8a6.5 6.5 0 0 1-13 0Z" fill="#B93A14"/></svg>
+            <img src="desenhos/zona-merendas.svg" width="256" height="200" alt="">
             <h3>Parque de merendas</h3>
             <p class="causa">Fogueiras e churrascos fora dos locais próprios</p>
             <p class="desafios">Cena e decisão</p>
           </li>
           <li>
-            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#E3DAC2" stroke="#23321F" stroke-width="2"/><path d="M11 31 22 13l11 18Z" fill="none" stroke="#23321F" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 31v-7" stroke="#23321F" stroke-width="2.4"/></svg>
+            <img src="desenhos/zona-campismo.svg" width="256" height="200" alt="">
             <h3>Parque de campismo</h3>
             <p class="causa">Fogareiros, fogo de campo e lanternas voadoras</p>
             <p class="desafios">Cena e decisão</p>
           </li>
           <li>
-            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#E3DAC2" stroke="#23321F" stroke-width="2"/><path d="M13 31c4-2 4-6 9-7s5-6 9-10" fill="none" stroke="#23321F" stroke-width="2.4" stroke-dasharray="3 3" stroke-linecap="round"/></svg>
+            <img src="desenhos/zona-trilho.svg" width="256" height="200" alt="">
             <h3>Trilho pedestre</h3>
             <p class="causa">Beatas e lixo, como vidro, deixados no mato</p>
             <p class="desafios">Cena e decisão</p>
           </li>
           <li>
-            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#E3DAC2" stroke="#23321F" stroke-width="2"/><path d="M17 33c1-7 3-14 8-22M23 33c1-6 3-11 7-16" fill="none" stroke="#23321F" stroke-width="2.4" stroke-linecap="round"/></svg>
+            <img src="desenhos/zona-estrada.svg" width="256" height="200" alt="">
             <h3>Estrada do parque</h3>
             <p class="causa">Carros sobre erva seca, faíscas e beatas pela janela</p>
             <p class="desafios">Cena e decisão</p>
           </li>
           <li>
-            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#E3DAC2" stroke="#23321F" stroke-width="2"/><path d="M16 30V24M28 30V22M16 24l-5 0 5-9 5 9Zm12-2h-6l6-10 6 10Z" fill="#1F3A2E" stroke="#23321F" stroke-width="2" stroke-linejoin="round"/></svg>
+            <img src="desenhos/zona-floresta.svg" width="256" height="200" alt="">
             <h3>Floresta de produção</h3>
             <p class="causa">Maquinaria em dias de calor e combustível acumulado</p>
             <p class="desafios">Decisão e gestão da encosta</p>
           </li>
         </ul>
       </div>
+      <div class="pinhal"></div>
     </section>
 
     <section id="como-se-joga" class="seccao como" aria-labelledby="como-titulo">
@@ -425,124 +381,130 @@
         <h2 id="como-titulo">Três maneiras de aprender</h2>
         <div class="tipos">
           <div>
-            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <img src="desenhos/risco.svg" width="248" height="196" alt="">
             <h3>Encontra o risco</h3>
             <p>Uma cena ilustrada com três situações que podem começar um incêndio. Toca em cada uma. No modo difícil, tens 60 segundos.</p>
           </div>
           <div>
-            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12M18 9v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM18 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM6 15c0-4 12-2 12-6"/></svg>
+            <img src="desenhos/decide.svg" width="248" height="196" alt="">
             <h3>Decide</h3>
             <p>Perguntas sobre o que fazer no momento. Dois erros seguidos dão uma pista; sem pistas, ganhas bónus.</p>
           </div>
           <div>
-            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20l5-9 3 4 3-6 3 11"/></svg>
+            <img src="desenhos/encosta.svg" width="248" height="196" alt="">
             <h3>Gere a encosta</h3>
             <p>Limpa o mato, planta autóctones ou eucalipto, vende madeira. Quatro estações depois, o fogo sobe a encosta.</p>
           </div>
         </div>
 
-        <div class="diario">
-          <h3>E depois, o Diário da Época</h3>
-          <p>Com o progresso no mapa abrem-se quatro episódios, de março a setembro. És o vigia novo e decides pelos outros: o orçamento da época, o churrasco da Rita, a festa no parque de campismo, a única equipa no dia do alerta. Não há respostas certas nem pontos. A decisão de março só pesa em agosto, e há quatro finais possíveis.</p>
-        </div>
-
-        <figure class="captura">
-          <img src="desafio.jpg" width="2160" height="1350" loading="lazy"
-               alt="Captura do desafio O churrasco de domingo: uma cena ilustrada do parque de merendas com uma fogueira no chão junto a mato seco, um grelhador portátil sobre a erva e brasas no chão, ao lado de um grelhador de pedra com um balde de água. Por cima, o contador indica 0 de 3 riscos encontrados.">
-          <figcaption>O churrasco de domingo, o primeiro desafio do parque de merendas. Há três situações de risco escondidas na cena.</figcaption>
-        </figure>
-
-        <div class="percurso">
-          <div>
-            <h3>De Visitante a Guardião</h3>
-            <p>Cada resposta certa vale 10 Pontos de Vigilância, com bónus para quem não usa pistas. Conta sempre a tua melhor tentativa. Se já fizeste as zonas e faltam pontos, podes avançar sem a pontuação e ganhá-los depois.</p>
+        <div class="turno">
+          <figure class="captura folha">
+            <img src="desafio.jpg" width="2160" height="1244" loading="lazy"
+                 alt="Captura do desafio O churrasco de domingo: uma cena ilustrada do parque de merendas com uma fogueira no chão junto a mato seco, um grelhador descartável sobre a erva e brasas perto de um arbusto, ao lado de um grelhador de pedra com um balde de água. A fogueira já está assinalada e o contador indica 1 de 3 riscos encontrados.">
+            <figcaption>O churrasco de domingo, o primeiro desafio do parque de merendas. Há três situações de risco escondidas na cena.</figcaption>
+          </figure>
+          <div class="diario folha">
+            <h3>E depois, o Diário da Época</h3>
+            <p>Com o progresso no mapa abrem-se quatro episódios, de março a setembro. És o vigia novo e decides pelos outros: o orçamento da época, o churrasco da Rita, a festa no parque de campismo, a única equipa no dia do alerta. Não há respostas certas nem pontos. A decisão de março só pesa em agosto, e há quatro finais possíveis.</p>
           </div>
-          <ol class="niveis">
-            <li><strong>Visitante</strong><span class="pts">0 pontos</span><p>Quiz inicial e parque de merendas, com ajuda.</p></li>
-            <li><strong>Vigilante</strong><span class="pts">40 pontos</span><p>Abre o campismo, o trilho e a estrada; depois, a floresta.</p></li>
-            <li><strong>Guardião</strong><span class="pts">240 pontos</span><p>As cinco zonas feitas. Abre o desafio final e o Observatório completo.</p></li>
-          </ol>
-          <ul class="insignias" aria-label="Insígnias">
-            <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#1F3A2E"/><path d="M6 22 11.5 13.5 14.5 17.5 18 11.5 25 22Z" fill="#A6D685"/></svg>Conhecedor da Serra</li>
-            <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#56402F"/><path d="m10 16 4 4 8-9" fill="none" stroke="#F0B43C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Estrategista Preventivo</li>
-            <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#1B1A33"/><path d="M12 10h8l-2 4h-4Zm1 4h6v4h-6Zm0 4h6l2 7h-3l-1-4h-2l-1 4h-3Z" fill="#F3EADB"/></svg>Observador</li>
-            <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#56402F"/><circle cx="13" cy="14" r="4" fill="none" stroke="#F0B43C" stroke-width="2"/><circle cx="21" cy="19" r="3" fill="none" stroke="#F0B43C" stroke-width="2"/><path d="M7 24h18" stroke="#F0B43C" stroke-width="2" stroke-linecap="round"/></svg>Outro Verão</li>
-          </ul>
         </div>
       </div>
     </section>
 
-    <section id="video" class="seccao" aria-labelledby="video-titulo">
+    <section class="seccao percurso" aria-labelledby="percurso-titulo">
+      <div class="contentor">
+        <div>
+          <h2 id="percurso-titulo">De Visitante a Guardião</h2>
+          <p>Cada resposta certa vale 10 Pontos de Vigilância, com bónus para quem não usa pistas. Conta sempre a tua melhor tentativa. Se já fizeste as zonas e faltam pontos, podes avançar sem a pontuação e ganhá-los depois.</p>
+        </div>
+        <ol class="niveis">
+          <li><h3>Visitante</h3><p class="marco"><b>0</b> pontos</p><p>Quiz inicial e parque de merendas, com ajuda.</p></li>
+          <li><h3>Vigilante</h3><p class="marco"><b>40</b> pontos</p><p>Abre o campismo, o trilho e a estrada; depois, a floresta.</p></li>
+          <li><h3>Guardião</h3><p class="marco"><b>240</b> pontos</p><p>As cinco zonas feitas. Abre o desafio final e o Observatório completo.</p></li>
+        </ol>
+        <ul class="insignias" aria-label="Insígnias">
+          <li><img src="desenhos/insignia-conhecedor-serra.svg" width="112" height="116" alt="">Conhecedor da Serra</li>
+          <li><img src="desenhos/insignia-estrategista.svg" width="112" height="116" alt="">Estrategista Preventivo</li>
+          <li><img src="desenhos/insignia-observador.svg" width="112" height="116" alt="">Observador</li>
+          <li><img src="desenhos/insignia-outro-verao.svg" width="112" height="116" alt="">Outro Verão</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="video" class="seccao cinema" aria-labelledby="video-titulo">
       <div class="contentor">
         <h2 id="video-titulo">Vídeo demo</h2>
-        <p class="video-legenda">Dois minutos de jogo, sem som e com legendas no ecrã: a abertura, um desafio, o Observatório e uma época inteira do Diário, de março a setembro.</p>
-        <div class="video-moldura">
+        <p>Dois minutos de jogo, sem som e com legendas no ecrã: a abertura, um desafio, o Observatório e uma época inteira do Diário, de março a setembro.</p>
+        <div class="moldura">
           <!-- VÍDEO DEMO. Se puserem um vídeo no YouTube, troquem o <video> por:
                <iframe src="https://www.youtube-nocookie.com/embed/ID_DO_VIDEO"
                        title="Vídeo do Posto de Vigia"
                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe> -->
-          <video controls preload="none" playsinline poster="demo-poster.jpg" width="1280" height="720"
+          <video controls preload="none" playsinline poster="demo-poster.jpg" width="1600" height="900"
                  aria-label="Vídeo demo do Posto de Vigia, sem som, com legendas no ecrã">
             <source src="demo.mp4" type="video/mp4">
-            <a href="demo.mp4">Descarregar o vídeo demo (MP4, 9 MB)</a>
+            <a href="demo.mp4">Descarregar o vídeo demo (MP4, 13 MB)</a>
           </video>
         </div>
       </div>
     </section>
 
-    <section id="testes" class="seccao" aria-labelledby="testes-titulo" style="padding-top: 0">
-      <div class="contentor">
-        <h2 id="testes-titulo">Como foi testado</h2>
-        <div class="testes">
-          <div>
-            <h3>Com IA</h3>
-            <p>62 testes automáticos verificam as regras, a narrativa e os dados guardados, em cada publicação. Um agente de IA reviu o código antes de cada versão.</p>
-            <p>Dois agentes de IA jogaram sem ver o código, no papel das personas do projeto: a Rita, no telemóvel, e o Tiago, no computador. Concluíram as seis tarefas do guião de testes e apontaram o que os confundiu. O mais importante: os números da decisão de março só mostram o efeito de agosto a quem abre “Ver os números”.</p>
-          </div>
-          <div>
-            <h3>Com pessoas</h3>
-            <p>Na Semana 13, entre seis e oito colegas de outros grupos jogam individualmente, no próprio telemóvel, enquanto pensam em voz alta. No fim respondem à System Usability Scale e à Narrative Engagement Scale. A medida principal é se ligam o final do verão à decisão de março sem ajuda.</p>
+    <div class="parede">
+      <section id="testes" class="seccao" aria-labelledby="testes-titulo">
+        <div class="contentor">
+          <h2 id="testes-titulo">Como foi testado</h2>
+          <div class="testes">
+            <div class="aviso folha">
+              <h3>Com IA</h3>
+              <p>79 testes automáticos verificam as regras, a narrativa, os desenhos e os dados guardados, em cada publicação. Um agente de IA reviu o código antes de cada versão.</p>
+              <p>Dois agentes de IA jogaram sem ver o código, no papel das personas do projeto: a Rita, no telemóvel, e o Tiago, no computador. Concluíram as seis tarefas do guião de testes e apontaram o que os confundiu. O mais importante: os números da decisão de março só mostram o efeito de agosto a quem abre “Ver os números”.</p>
+            </div>
+            <div class="aviso folha">
+              <h3>Com pessoas</h3>
+              <p>Na Semana 13, entre seis e oito colegas de outros grupos jogam individualmente, no próprio telemóvel, enquanto pensam em voz alta. No fim respondem à System Usability Scale e à Narrative Engagement Scale. A medida principal é se ligam o final do verão à decisão de março sem ajuda.</p>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="ligacoes" class="seccao" aria-labelledby="ligacoes-titulo" style="padding-top: 0">
-      <div class="contentor">
-        <h2 id="ligacoes-titulo">Experimenta e lê mais</h2>
-        <ul class="ligacoes">
-          <li>
-            <a href="https://dinismiranda.github.io/posto-de-vigia/app/">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l12.5-7.5L7 4.5Z"/></svg>
-              <strong>Protótipo funcional</strong>
-              <span>Joga no browser, sem instalar nada.</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/DinisMiranda/posto-de-vigia">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.46-1.11-1.46-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
-              <strong>Repositório</strong>
-              <span>O código no GitHub, com instruções para correr localmente.</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://dinismiranda.github.io/posto-de-vigia/GDD.pdf" type="application/pdf">
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6Z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg>
-              <strong>Game Design Document</strong>
-              <span>O GDD completo, em PDF.</span>
-            </a>
-          </li>
-          <li>
-            <a href="#video">
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></svg>
-              <strong>Vídeo demo</strong>
-              <span>Dois minutos de jogo, de março a setembro.</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-    </section>
+      <section id="ligacoes" class="seccao" aria-labelledby="ligacoes-titulo">
+        <div class="contentor">
+          <h2 id="ligacoes-titulo">Experimenta e lê mais</h2>
+          <ul class="ligacoes">
+            <li>
+              <a href="https://dinismiranda.github.io/posto-de-vigia/app/">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l12.5-7.5L7 4.5Z"/></svg>
+                <strong>Protótipo funcional</strong>
+                <span>Joga no browser, sem instalar nada.</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/DinisMiranda/posto-de-vigia">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.46-1.11-1.46-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+                <strong>Repositório</strong>
+                <span>O código no GitHub, com instruções para correr localmente.</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://dinismiranda.github.io/posto-de-vigia/GDD.pdf" type="application/pdf">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2h9l5 5v15H6Z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg>
+                <strong>Game Design Document</strong>
+                <span>O GDD completo, em PDF.</span>
+              </a>
+            </li>
+            <li>
+              <a href="#video">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 5h20v14H2Z"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></svg>
+                <strong>Vídeo demo</strong>
+                <span>Dois minutos de jogo, de março a setembro.</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+      <div class="mata"></div>
+    </div>
   </main>
 
   <footer class="rodape">
